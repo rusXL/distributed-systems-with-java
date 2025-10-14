@@ -1,11 +1,9 @@
 package src;
 
-import java.util.concurrent.BlockingQueue;
-
-public class Multiplier extends Task<BlockingQueue<Long>, BlockingQueue<Long>> {
+public class Multiplier extends Task<CustomBlockingQueue<Long>, CustomBlockingQueue<Long>> {
     private final int factor;
 
-    public Multiplier(BlockingQueue<Long> in, BlockingQueue<Long> out, int factor) {
+    public Multiplier(CustomBlockingQueue<Long> in, CustomBlockingQueue<Long> out, int factor) {
         super(in, out);
         this.factor = factor;
     }

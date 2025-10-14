@@ -1,11 +1,10 @@
 package src;
 
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
 
-public class Copy extends Task<BlockingQueue<Long>, List<BlockingQueue<Long>>> {
+public class Copy extends Task<CustomBlockingQueue<Long>, List<CustomBlockingQueue<Long>>> {
 
-    public Copy(BlockingQueue<Long> in, List<BlockingQueue<Long>> outs) {
+    public Copy(CustomBlockingQueue<Long> in, List<CustomBlockingQueue<Long>> outs) {
         super(in, outs);
     }
 
@@ -14,7 +13,7 @@ public class Copy extends Task<BlockingQueue<Long>, List<BlockingQueue<Long>>> {
         try {
             while (true) {
                 long val = in.take();
-                for (BlockingQueue<Long> q : out) {
+                for (CustomBlockingQueue<Long> q : out) {
                     q.put(val);
                 }
             }

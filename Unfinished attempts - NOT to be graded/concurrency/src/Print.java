@@ -1,12 +1,11 @@
 package src;
 
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 
-public class Print extends Task<BlockingQueue<Long>, Void> {
+public class Print extends Task<CustomBlockingQueue<Long>, Void> {
     private final CountDownLatch latch;
 
-    public Print(BlockingQueue<Long> in, CountDownLatch latch) {
+    public Print(CustomBlockingQueue<Long> in, CountDownLatch latch) {
         super(in, null);
         this.latch = latch;
     }

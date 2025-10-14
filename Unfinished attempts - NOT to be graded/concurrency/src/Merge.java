@@ -1,12 +1,10 @@
 package src;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
 
-public class Merge extends Task<List<BlockingQueue<Long>>, BlockingQueue<Long>> {
+public class Merge extends Task<List<CustomBlockingQueue<Long>>, CustomBlockingQueue<Long>> {
 
-    public Merge(List<BlockingQueue<Long>> ins, BlockingQueue<Long> out) {
+    public Merge(List<CustomBlockingQueue<Long>> ins, CustomBlockingQueue<Long> out) {
         super(ins, out);
     }
 
@@ -22,8 +20,6 @@ public class Merge extends Task<List<BlockingQueue<Long>>, BlockingQueue<Long>> 
                         values[i] = in.get(i).take(); // get queue and take from that queue
                     }
                 }
-
-                System.out.print(Arrays.toString(values) + " ");
 
                 // compute min value
                 long minVal = values[0];
@@ -41,10 +37,6 @@ public class Merge extends Task<List<BlockingQueue<Long>>, BlockingQueue<Long>> 
                         values[i] = null;
                     }
                 }
-
-                System.out.print(Arrays.toString(values));
-
-                System.out.println();
 
                 // flash to copy
                 out.put(minVal);

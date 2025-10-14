@@ -1,25 +1,24 @@
 package src;
 
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.LinkedBlockingQueue;
 
 public class Main {
 
     public static void main(String[] args) throws InterruptedException {
 
         // queues
-        BlockingQueue<Long> mergeToCopy = new LinkedBlockingQueue<>();
 
-        BlockingQueue<Long> copyToPrint = new LinkedBlockingQueue<>();
-        BlockingQueue<Long> copyToMult2 = new LinkedBlockingQueue<>();
-        BlockingQueue<Long> copyToMult3 = new LinkedBlockingQueue<>();
-        BlockingQueue<Long> copyToMult5 = new LinkedBlockingQueue<>();
+        CustomBlockingQueue<Long> mergeToCopy = new CustomBlockingQueue<>();
 
-        BlockingQueue<Long> mult2ToMerge = new LinkedBlockingQueue<>();
-        BlockingQueue<Long> mult3ToMerge = new LinkedBlockingQueue<>();
-        BlockingQueue<Long> mult5ToMerge = new LinkedBlockingQueue<>();
+        CustomBlockingQueue<Long> copyToPrint = new CustomBlockingQueue<>();
+        CustomBlockingQueue<Long> copyToMult2 = new CustomBlockingQueue<>();
+        CustomBlockingQueue<Long> copyToMult3 = new CustomBlockingQueue<>();
+        CustomBlockingQueue<Long> copyToMult5 = new CustomBlockingQueue<>();
+
+        CustomBlockingQueue<Long> mult2ToMerge = new CustomBlockingQueue<>();
+        CustomBlockingQueue<Long> mult3ToMerge = new CustomBlockingQueue<>();
+        CustomBlockingQueue<Long> mult5ToMerge = new CustomBlockingQueue<>();
 
         // stop after generating N numbers
         final int N = Integer.parseInt(args[0]);
