@@ -1,4 +1,3 @@
-package src;
 
 public class Multiplier extends Task<CustomBlockingQueue<Long>, CustomBlockingQueue<Long>> {
     private final int factor;

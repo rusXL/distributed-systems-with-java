@@ -1,4 +1,3 @@
-package src;
 
 public abstract class Task<I, O> implements Runnable {
     protected final I in;

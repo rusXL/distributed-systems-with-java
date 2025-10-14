@@ -1,5 +1,3 @@
-package src;
-
 import java.util.List;
 
 public class Copy extends Task<CustomBlockingQueue<Long>, List<CustomBlockingQueue<Long>>> {
