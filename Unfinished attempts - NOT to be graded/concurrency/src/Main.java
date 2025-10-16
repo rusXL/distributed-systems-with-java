@@ -20,7 +20,7 @@ public class Main {
         CustomBlockingQueue<Long> mult5ToMerge = new CustomBlockingQueue<>();
 
         // stop after generating N numbers
-        final int N = Integer.parseInt(args[0]);
+        final int N = 100;
         CountDownLatch latch = new CountDownLatch(N);
 
         // tasks
