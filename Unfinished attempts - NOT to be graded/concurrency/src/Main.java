@@ -3,11 +3,9 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 public class Main {
-
     public static void main(String[] args) throws InterruptedException {
 
         // queues
-
         CustomBlockingQueue<Long> mergeToCopy = new CustomBlockingQueue<>();
 
         CustomBlockingQueue<Long> copyToPrint = new CustomBlockingQueue<>();

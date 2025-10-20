@@ -9,7 +9,7 @@ public class Copy extends Task<CustomBlockingQueue<Long>, List<CustomBlockingQue
     @Override
     public void run() {
         try {
-            while (true) {
+            while (!Thread.interrupted()) {
                 long val = in.take();
                 for (CustomBlockingQueue<Long> q : out) {
                     q.put(val);

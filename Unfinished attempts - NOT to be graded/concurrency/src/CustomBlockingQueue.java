@@ -1,25 +1,24 @@
-
 import java.util.LinkedList;
 
 public class CustomBlockingQueue<T> {
-
     private final LinkedList<T> queue = new LinkedList<>();
 
     public CustomBlockingQueue() {
     }
 
-    public synchronized void put(T item) {
-        boolean wasEmpty = queue.isEmpty();
-        queue.addLast(item);
-        if (wasEmpty) {
-            notifyAll();
+    public void put(T item) {
+        synchronized (queue) {
+            queue.addLast(item);
+            queue.notifyAll(); // notify waiting threads
         }
     }
 
-    public synchronized T take() throws InterruptedException {
-        while (queue.isEmpty()) {
-            wait();
+    public T take() throws InterruptedException {
+        synchronized (queue) {
+            while (queue.isEmpty()) {
+                queue.wait(); // must wait on the queue object
+            }
+            return queue.removeFirst();
         }
-        return queue.removeFirst();
     }
 }
