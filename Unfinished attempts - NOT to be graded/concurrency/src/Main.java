@@ -33,9 +33,8 @@ public class Main {
 
         Merge merge = new Merge(List.of(mult2ToMerge, mult3ToMerge, mult5ToMerge), mergeToCopy);
 
-        List<Runnable> tasks = List.of(copy, print, mult2, mult3, mult5, merge);
-
         // thread pool
+        List<Runnable> tasks = List.of(copy, print, mult2, mult3, mult5, merge);
         ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
 
         // start all tasks
@@ -48,7 +47,6 @@ public class Main {
 
         // wait for print to flag finished
         latch.await();
-
         executor.shutdownNow();
     }
 }

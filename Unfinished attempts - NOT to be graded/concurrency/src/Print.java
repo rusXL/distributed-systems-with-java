@@ -10,14 +10,11 @@ public class Print extends Task<CustomBlockingQueue<Long>, Void> {
     }
 
     @Override
-    protected boolean play() throws InterruptedException {
-        if (latch.getCount() > 0) {
+    protected void play() throws InterruptedException {
+        while (!Thread.interrupted() && latch.getCount() > 0) {
             long val = in.take();
             System.out.print(val + ", ");
             latch.countDown();
-            return true;
-        } else {
-            return false; // signal Task to stop
         }
     }
 }

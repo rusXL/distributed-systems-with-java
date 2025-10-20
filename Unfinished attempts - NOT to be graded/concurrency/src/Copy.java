@@ -7,11 +7,12 @@ public class Copy extends Task<CustomBlockingQueue<Long>, List<CustomBlockingQue
     }
 
     @Override
-    protected boolean play() throws InterruptedException {
-        long val = in.take();
-        for (CustomBlockingQueue<Long> q : out) {
-            q.put(val);
+    protected void play() throws InterruptedException {
+        while (!Thread.interrupted()) {
+            long val = in.take();
+            for (CustomBlockingQueue<Long> q : out) {
+                q.put(val);
+            }
         }
-        return true;
     }
 }

@@ -8,9 +8,10 @@ public class Multiplier extends Task<CustomBlockingQueue<Long>, CustomBlockingQu
     }
 
     @Override
-    protected boolean play() throws InterruptedException {
-        long val = in.take();
-        out.put(val * factor);
-        return true;
+    protected void play() throws InterruptedException {
+        while (!Thread.interrupted()) {
+            long val = in.take();
+            out.put(val * factor);
+        }
     }
 }

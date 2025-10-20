@@ -11,14 +11,12 @@ public abstract class Task<I, O> implements Runnable {
     /**
      * @return false if the task is finished and should stop, true otherwise.
      */
-    protected abstract boolean play() throws InterruptedException;
+    protected abstract void play() throws InterruptedException;
 
     @Override
     public void run() {
         try {
-            while (!Thread.interrupted() && play()) {
-                // loop
-            }
+            play();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
