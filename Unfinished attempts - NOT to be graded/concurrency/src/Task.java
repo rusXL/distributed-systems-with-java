@@ -8,9 +8,6 @@ public abstract class Task<I, O> implements Runnable {
         this.out = out;
     }
 
-    /**
-     * @return false if the task is finished and should stop, true otherwise.
-     */
     protected abstract void play() throws InterruptedException;
 
     @Override
