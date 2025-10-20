@@ -7,4 +7,20 @@ public abstract class Task<I, O> implements Runnable {
         this.in = in;
         this.out = out;
     }
+
+    /**
+     * @return false if the task is finished and should stop, true otherwise.
+     */
+    protected abstract boolean play() throws InterruptedException;
+
+    @Override
+    public void run() {
+        try {
+            while (!Thread.interrupted() && play()) {
+                // loop
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 }

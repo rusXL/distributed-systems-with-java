@@ -1,6 +1,8 @@
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Main {
     public static void main(String[] args) throws InterruptedException {
@@ -31,22 +33,14 @@ public class Main {
 
         Merge merge = new Merge(List.of(mult2ToMerge, mult3ToMerge, mult5ToMerge), mergeToCopy);
 
-        // threads
-        Thread copyThread = new Thread(copy); // waits for number, then passses to print, and mults
+        List<Runnable> tasks = List.of(copy, print, mult2, mult3, mult5, merge);
 
-        Thread mult2Thread = new Thread(mult2); // waits for number, then passes to merge
-        Thread mult3Thread = new Thread(mult3);
-        Thread mult5Thread = new Thread(mult5);
+        // thread pool
+        ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
 
-        Thread mergeThread = new Thread(merge); // waits for the 3 numbers, then takes minimal and passes to copy
-
-        Thread printThread = new Thread(print); // waits for number, then prints and counts down
-
-        List<Thread> threads = List.of(copyThread, printThread, mult2Thread, mult3Thread, mult5Thread, mergeThread);
-
-        // start all threads
-        for (Thread t : threads) {
-            t.start();
+        // start all tasks
+        for (Runnable task : tasks) {
+            executor.submit(task);
         }
 
         // flash 1 to the copy queue, which starts the process
@@ -54,9 +48,7 @@ public class Main {
 
         // wait for print to flag finished
         latch.await();
-        for (Thread t : threads) {
-            // interrupt threads
-            t.interrupt();
-        }
+
+        executor.shutdownNow();
     }
 }
