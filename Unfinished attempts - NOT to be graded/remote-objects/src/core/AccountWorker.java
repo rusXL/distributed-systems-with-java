@@ -2,16 +2,19 @@ package core;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class AccountWorker implements Runnable {
   private final int id;
-  private final AtomicInteger[] balances;
+  private int balance;
   private final BlockingQueue<Integer> queue = new LinkedBlockingQueue<>();
 
-  public AccountWorker(int id, AtomicInteger[] balances) {
+  public AccountWorker(int id) {
     this.id = id;
-    this.balances = balances;
+    this.balance = 10_000;
+  }
+
+  public int balance() {
+    return this.balance;
   }
 
   public void schedule(int amount) {
@@ -27,7 +30,7 @@ public class AccountWorker implements Runnable {
         // simulate long action 3-10 sec
         Thread.sleep(3000 + (long) (Math.random() * 7000));
 
-        balances[id].addAndGet(amount);
+        this.balance += amount;
         System.out.println("INFO: Operation on account " + id);
       }
     } catch (InterruptedException e) {

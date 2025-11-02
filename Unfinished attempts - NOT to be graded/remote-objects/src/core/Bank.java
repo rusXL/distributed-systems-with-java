@@ -2,17 +2,16 @@ package core;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class Bank {
-  private final AtomicInteger[] balances = new AtomicInteger[10];
-  private final AccountWorker[] workers = new AccountWorker[10];
-  private final ExecutorService executor = Executors.newFixedThreadPool(10);
+  private final int ACCOUNTS = 10;
+
+  private final AccountWorker[] workers = new AccountWorker[ACCOUNTS];
+  private final ExecutorService executor = Executors.newFixedThreadPool(ACCOUNTS);
 
   public Bank() {
-    for (int i = 0; i < balances.length; i++) {
-      balances[i] = new AtomicInteger(10_000);
-      workers[i] = new AccountWorker(i, balances);
+    for (int i = 0; i < ACCOUNTS; i++) {
+      workers[i] = new AccountWorker(i);
       executor.submit(workers[i]);
     }
   }
@@ -27,10 +26,10 @@ public class Bank {
   }
 
   public int[] audit() {
-    int[] snapshot = new int[balances.length];
+    int[] snapshot = new int[ACCOUNTS];
 
-    for (int i = 0; i < balances.length; i++) {
-      snapshot[i] = balances[i].get();
+    for (int i = 0; i < ACCOUNTS; i++) {
+      snapshot[i] = workers[i].balance();
     }
 
     return snapshot;
@@ -39,8 +38,8 @@ public class Bank {
   public int total() {
     int sum = 0;
 
-    for (AtomicInteger b : balances) {
-      sum += b.get();
+    for (int i = 0; i < ACCOUNTS; i++) {
+      sum += workers[i].balance();
     }
 
     return sum;
