@@ -42,12 +42,12 @@ public class App {
 
     // --- Connect to RMI server ---
     Registry registry = LocateRegistry.getRegistry("localhost", 1099);
-    IBankRemote rmiBank = (IBankRemote) registry.lookup("Bank");
+    IBankRemote rmiBank = (IBankRemote) registry.lookup("Bank"); // stub / client proxy
 
     // --- Connect to SOAP server ---
     URL wsdlURL = URI.create("http://localhost:8080/bank?wsdl").toURL();
-    QName qname = new QName("http://SOAP/", "BankServiceService");
-    IBankService soapBank = Service.create(wsdlURL, qname).getPort(IBankService.class);
+    QName qname = new QName("http://SOAP/", "Bank");
+    IBankService soapBank = Service.create(wsdlURL, qname).getPort(IBankService.class); // client proxy
 
     // --- CLI ---
     Scanner scanner = new Scanner(System.in);

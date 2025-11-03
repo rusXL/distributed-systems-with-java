@@ -4,7 +4,7 @@ import jakarta.jws.WebService;
 
 import core.Bank;
 
-@WebService(endpointInterface = "SOAP.IBankService")
+@WebService(endpointInterface = "SOAP.IBankService", serviceName = "Bank")
 public class BankService implements IBankService {
   private final Bank bank;
 
