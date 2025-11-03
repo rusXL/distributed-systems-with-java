@@ -38,14 +38,14 @@ public class App {
     });
 
     // Wait a bit for servers to start
-    Thread.sleep(2000);
+    Thread.sleep(10000);
 
     // --- Connect to RMI server ---
     Registry registry = LocateRegistry.getRegistry("localhost", 1099);
     IBankRemote rmiBank = (IBankRemote) registry.lookup("Bank"); // stub / client proxy
 
     // --- Connect to SOAP server ---
-    URL wsdlURL = URI.create("http://localhost:8080/bank?wsdl").toURL();
+    URL wsdlURL = URI.create("http://localhost:8888/bank?wsdl").toURL();
     QName qname = new QName("http://SOAP/", "Bank");
     IBankService soapBank = Service.create(wsdlURL, qname).getPort(IBankService.class); // client proxy
 
