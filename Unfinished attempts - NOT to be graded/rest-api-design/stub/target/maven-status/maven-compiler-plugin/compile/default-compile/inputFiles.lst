@@ -1,0 +1,17 @@
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/OpenApiGeneratorApplication.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/api/MeetingsApi.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/configuration/SpringDocConfiguration.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/configuration/HomeController.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdSlotsPost201Response.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsPost201Response.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsPostRequest.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdSlotsPostRequest.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdVotesGet200Response.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdVotesPostRequest.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/api/ApiUtil.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/api/MeetingsApiController.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdVotesPostRequestVotesInner.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/ErrorResponse.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/RFC3339DateFormat.java
+/home/jus/projects/uni-wien/DSE_12509462/Unfinished attempts - NOT to be graded/rest-api-design/stub/src/main/java/org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInner.java
