@@ -115,6 +115,7 @@ paths:
                   - id
                   - title
                   - date
+                  - published
                 properties:
                   id:
                     type: integer
@@ -127,11 +128,14 @@ paths:
                     format: date
                   description:
                     type: string
+                  published:
+                    type: boolean
               example:
                 id: 123
                 title: "Project Kickoff"
                 date: "2025-11-25"
                 description: "Planning for Q4 initiatives"
+                published: true
         "404":
           description: Meeting not found
           content:

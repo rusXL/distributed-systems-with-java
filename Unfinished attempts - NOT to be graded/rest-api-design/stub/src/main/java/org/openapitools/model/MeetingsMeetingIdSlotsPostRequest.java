@@ -21,7 +21,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings__meetingId__slots_post_request")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-24T13:17:22.206991177+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-24T13:24:27.341844198+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsMeetingIdSlotsPostRequest {
 
   private String start;

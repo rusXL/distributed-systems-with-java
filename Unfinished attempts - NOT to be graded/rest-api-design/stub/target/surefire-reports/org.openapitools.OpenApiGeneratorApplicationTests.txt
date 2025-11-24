@@ -1,0 +1,8 @@
+-------------------------------------------------------------------------------
+Test set: org.openapitools.OpenApiGeneratorApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.231 s <<< FAILURE! - in org.openapitools.OpenApiGeneratorApplicationTests
+testMeetingLifecycle  Time elapsed: 0.702 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <201 CREATED> but was: <501 NOT_IMPLEMENTED>
+	at org.openapitools.OpenApiGeneratorApplicationTests.testMeetingLifecycle(OpenApiGeneratorApplicationTests.java:51)
+

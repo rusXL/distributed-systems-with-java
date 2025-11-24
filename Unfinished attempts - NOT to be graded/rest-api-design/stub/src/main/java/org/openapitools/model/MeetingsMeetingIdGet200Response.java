@@ -23,7 +23,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings__meetingId__get_200_response")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-24T13:17:22.206991177+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-24T13:24:27.341844198+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsMeetingIdGet200Response {
 
   private Long id;
@@ -35,6 +35,8 @@ public class MeetingsMeetingIdGet200Response {
 
   private @Nullable String description;
 
+  private Boolean published;
+
   public MeetingsMeetingIdGet200Response() {
     super();
   }
@@ -42,10 +44,11 @@ public class MeetingsMeetingIdGet200Response {
   /**
    * Constructor with only required parameters
    */
-  public MeetingsMeetingIdGet200Response(Long id, String title, LocalDate date) {
+  public MeetingsMeetingIdGet200Response(Long id, String title, LocalDate date, Boolean published) {
     this.id = id;
     this.title = title;
     this.date = date;
+    this.published = published;
   }
 
   public MeetingsMeetingIdGet200Response id(Long id) {
@@ -128,6 +131,26 @@ public class MeetingsMeetingIdGet200Response {
     this.description = description;
   }
 
+  public MeetingsMeetingIdGet200Response published(Boolean published) {
+    this.published = published;
+    return this;
+  }
+
+  /**
+   * Get published
+   * @return published
+   */
+  @NotNull 
+  @Schema(name = "published", requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty("published")
+  public Boolean getPublished() {
+    return published;
+  }
+
+  public void setPublished(Boolean published) {
+    this.published = published;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -140,12 +163,13 @@ public class MeetingsMeetingIdGet200Response {
     return Objects.equals(this.id, meetingsMeetingIdGet200Response.id) &&
         Objects.equals(this.title, meetingsMeetingIdGet200Response.title) &&
         Objects.equals(this.date, meetingsMeetingIdGet200Response.date) &&
-        Objects.equals(this.description, meetingsMeetingIdGet200Response.description);
+        Objects.equals(this.description, meetingsMeetingIdGet200Response.description) &&
+        Objects.equals(this.published, meetingsMeetingIdGet200Response.published);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, title, date, description);
+    return Objects.hash(id, title, date, description, published);
   }
 
   @Override
@@ -156,6 +180,7 @@ public class MeetingsMeetingIdGet200Response {
     sb.append("    title: ").append(toIndentedString(title)).append("\n");
     sb.append("    date: ").append(toIndentedString(date)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    published: ").append(toIndentedString(published)).append("\n");
     sb.append("}");
     return sb.toString();
   }

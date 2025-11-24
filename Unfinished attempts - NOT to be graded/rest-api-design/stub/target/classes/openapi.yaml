@@ -82,6 +82,7 @@ paths:
                 title: Project Kickoff
                 date: 2025-11-25
                 description: Planning for Q4 initiatives
+                published: true
               schema:
                 $ref: "#/components/schemas/_meetings__meetingId__get_200_response"
           description: Meeting details retrieved successfully
@@ -475,6 +476,7 @@ components:
         date: 2000-01-23
         description: description
         id: 0
+        published: true
         title: title
       properties:
         id:
@@ -488,9 +490,12 @@ components:
           type: string
         description:
           type: string
+        published:
+          type: boolean
       required:
       - date
       - id
+      - published
       - title
     _meetings__meetingId__slots_get_200_response_slots_inner:
       example:
