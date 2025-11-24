@@ -72,6 +72,76 @@ paths:
                 error: "BadRequest"
                 message: "Missing required field 'title'"
 
+    get:
+      summary: Get all meetings
+      description: Returns a list of all meeting IDs.
+      responses:
+        "200":
+          description: List of meeting IDs
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ids
+                properties:
+                  ids:
+                    type: array
+                    items:
+                      type: integer
+                      format: int64
+              example:
+                ids: [123, 124, 125]
+
+  /meetings/{meetingId}:
+    get:
+      summary: Get meeting details
+      description: Returns meeting title, date, and optional description.
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Meeting details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - title
+                  - date
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                    description: Meeting ID
+                  title:
+                    type: string
+                  date:
+                    type: string
+                    format: date
+                  description:
+                    type: string
+              example:
+                id: 123
+                title: "Project Kickoff"
+                date: "2025-11-25"
+                description: "Planning for Q4 initiatives"
+        "404":
+          description: Meeting not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: "NotFound"
+                message: "Meeting not found"
+
   /meetings/{meetingId}/slots:
     post:
       summary: Create a time slot for a meeting
@@ -155,6 +225,59 @@ paths:
               example:
                 error: "Conflict"
                 message: "Time slot overlaps with an existing slot"
+    get:
+      summary: Get time slots for a meeting
+      description: Returns all time slots for the specified meeting.
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of time slots
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - slots
+                properties:
+                  slots:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - start
+                        - end
+                      properties:
+                        id:
+                          type: integer
+                          format: int64
+                        start:
+                          type: string
+                        end:
+                          type: string
+              example:
+                slots:
+                  - id: 1
+                    start: "09:00"
+                    end: "10:00"
+                  - id: 2
+                    start: "10:00"
+                    end: "11:00"
+        "404":
+          description: Meeting not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: "NotFound"
+                message: "Meeting not found"
 
   /meetings/{meetingId}/slots/{slotId}:
     delete:

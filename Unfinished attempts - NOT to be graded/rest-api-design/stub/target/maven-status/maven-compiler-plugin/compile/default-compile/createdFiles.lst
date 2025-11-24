@@ -1,4 +1,9 @@
 org/openapitools/model/MeetingsMeetingIdSlotsPostRequest.class
+org/openapitools/RFC3339DateFormat.class
+org/openapitools/configuration/SpringDocConfiguration.class
+org/openapitools/model/MeetingsPost201Response.class
+org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.class
+org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner$StatusEnum.class
 org/openapitools/model/MeetingsMeetingIdVotesGet200Response.class
 org/openapitools/model/MeetingsMeetingIdVotesPostRequest.class
 org/openapitools/model/MeetingsPostRequest.class
@@ -7,13 +12,8 @@ org/openapitools/model/MeetingsMeetingIdVotesPostRequestVotesInner$StatusEnum.cl
 org/openapitools/api/ApiUtil.class
 org/openapitools/configuration/HomeController.class
 org/openapitools/api/MeetingsApiController.class
-org/openapitools/RFC3339DateFormat.class
 org/openapitools/api/MeetingsApi.class
 org/openapitools/OpenApiGeneratorApplication.class
-org/openapitools/configuration/SpringDocConfiguration.class
 org/openapitools/model/ErrorResponse.class
-org/openapitools/model/MeetingsPost201Response.class
-org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.class
-org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner$StatusEnum.class
 org/openapitools/model/MeetingsMeetingIdVotesGet200ResponseSubmissionsInner.class
 org/openapitools/model/MeetingsMeetingIdSlotsPost201Response.class

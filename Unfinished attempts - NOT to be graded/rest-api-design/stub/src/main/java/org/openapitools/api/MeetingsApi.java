@@ -6,6 +6,9 @@
 package org.openapitools.api;
 
 import org.openapitools.model.ErrorResponse;
+import org.openapitools.model.MeetingsGet200Response;
+import org.openapitools.model.MeetingsMeetingIdGet200Response;
+import org.openapitools.model.MeetingsMeetingIdSlotsGet200Response;
 import org.openapitools.model.MeetingsMeetingIdSlotsPost201Response;
 import org.openapitools.model.MeetingsMeetingIdSlotsPostRequest;
 import org.openapitools.model.MeetingsMeetingIdVotesGet200Response;
@@ -39,7 +42,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Generated;
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-23T22:24:29.700358694+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-11-24T13:17:22.206991177+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 @Validated
 @Tag(name = "meetings", description = "the meetings API")
 public interface MeetingsApi {
@@ -47,6 +50,94 @@ public interface MeetingsApi {
     default Optional<NativeWebRequest> getRequest() {
         return Optional.empty();
     }
+
+    String PATH_MEETINGS_GET = "/meetings";
+    /**
+     * GET /meetings : Get all meetings
+     * Returns a list of all meeting IDs.
+     *
+     * @return List of meeting IDs (status code 200)
+     */
+    @Operation(
+        operationId = "meetingsGet",
+        summary = "Get all meetings",
+        description = "Returns a list of all meeting IDs.",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "List of meeting IDs", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsGet200Response.class))
+            })
+        }
+    )
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = MeetingsApi.PATH_MEETINGS_GET,
+        produces = { "application/json" }
+    )
+    default ResponseEntity<MeetingsGet200Response> meetingsGet(
+        
+    ) {
+        getRequest().ifPresent(request -> {
+            for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                    String exampleString = "{ \"ids\" : [ 0, 0 ] }";
+                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                    break;
+                }
+            }
+        });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+
+    }
+
+
+    String PATH_MEETINGS_MEETING_ID_GET = "/meetings/{meetingId}";
+    /**
+     * GET /meetings/{meetingId} : Get meeting details
+     * Returns meeting title, date, and optional description.
+     *
+     * @param meetingId  (required)
+     * @return Meeting details retrieved successfully (status code 200)
+     *         or Meeting not found (status code 404)
+     */
+    @Operation(
+        operationId = "meetingsMeetingIdGet",
+        summary = "Get meeting details",
+        description = "Returns meeting title, date, and optional description.",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "Meeting details retrieved successfully", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdGet200Response.class))
+            }),
+            @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            })
+        }
+    )
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = MeetingsApi.PATH_MEETINGS_MEETING_ID_GET,
+        produces = { "application/json" }
+    )
+    default ResponseEntity<MeetingsMeetingIdGet200Response> meetingsMeetingIdGet(
+        @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId
+    ) {
+        getRequest().ifPresent(request -> {
+            for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                    String exampleString = "{ \"date\" : \"2000-01-23\", \"description\" : \"description\", \"id\" : 0, \"title\" : \"title\" }";
+                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                    break;
+                }
+                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                    break;
+                }
+            }
+        });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+
+    }
+
 
     String PATH_MEETINGS_MEETING_ID_PUBLISH_POST = "/meetings/{meetingId}/publish";
     /**
@@ -84,6 +175,55 @@ public interface MeetingsApi {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
                     String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                    break;
+                }
+                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                    break;
+                }
+            }
+        });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+
+    }
+
+
+    String PATH_MEETINGS_MEETING_ID_SLOTS_GET = "/meetings/{meetingId}/slots";
+    /**
+     * GET /meetings/{meetingId}/slots : Get time slots for a meeting
+     * Returns all time slots for the specified meeting.
+     *
+     * @param meetingId  (required)
+     * @return List of time slots (status code 200)
+     *         or Meeting not found (status code 404)
+     */
+    @Operation(
+        operationId = "meetingsMeetingIdSlotsGet",
+        summary = "Get time slots for a meeting",
+        description = "Returns all time slots for the specified meeting.",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "List of time slots", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdSlotsGet200Response.class))
+            }),
+            @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            })
+        }
+    )
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = MeetingsApi.PATH_MEETINGS_MEETING_ID_SLOTS_GET,
+        produces = { "application/json" }
+    )
+    default ResponseEntity<MeetingsMeetingIdSlotsGet200Response> meetingsMeetingIdSlotsGet(
+        @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId
+    ) {
+        getRequest().ifPresent(request -> {
+            for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                    String exampleString = "{ \"slots\" : [ { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 0 }, { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 0 } ] }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }

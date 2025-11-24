@@ -9,6 +9,23 @@ servers:
 - url: /
 paths:
   /meetings:
+    get:
+      description: Returns a list of all meeting IDs.
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                ids:
+                - 123
+                - 124
+                - 125
+              schema:
+                $ref: "#/components/schemas/_meetings_get_200_response"
+          description: List of meeting IDs
+      summary: Get all meetings
+      x-accepts:
+      - application/json
     post:
       description: "Create a meeting with a title, optional description, and creator\
         \ name."
@@ -44,7 +61,81 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /meetings/{meetingId}:
+    get:
+      description: "Returns meeting title, date, and optional description."
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                id: 123
+                title: Project Kickoff
+                date: 2025-11-25
+                description: Planning for Q4 initiatives
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__get_200_response"
+          description: Meeting details retrieved successfully
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Get meeting details
+      x-accepts:
+      - application/json
   /meetings/{meetingId}/slots:
+    get:
+      description: Returns all time slots for the specified meeting.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                slots:
+                - id: 1
+                  start: 09:00
+                  end: 10:00
+                - id: 2
+                  start: 10:00
+                  end: 11:00
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__slots_get_200_response"
+          description: List of time slots
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Get time slots for a meeting
+      x-accepts:
+      - application/json
     post:
       description: "Add a proposed time slot to a meeting. Start time must be before\
         \ end time, and slots cannot overlap existing ones."
@@ -341,6 +432,19 @@ components:
       required:
       - error
       - message
+    _meetings_get_200_response:
+      example:
+        ids:
+        - 0
+        - 0
+      properties:
+        ids:
+          items:
+            format: int64
+            type: integer
+          type: array
+      required:
+      - ids
     _meetings_post_request:
       properties:
         title:
@@ -366,6 +470,61 @@ components:
           type: integer
       required:
       - id
+    _meetings__meetingId__get_200_response:
+      example:
+        date: 2000-01-23
+        description: description
+        id: 0
+        title: title
+      properties:
+        id:
+          description: Meeting ID
+          format: int64
+          type: integer
+        title:
+          type: string
+        date:
+          format: date
+          type: string
+        description:
+          type: string
+      required:
+      - date
+      - id
+      - title
+    _meetings__meetingId__slots_get_200_response_slots_inner:
+      example:
+        start: start
+        end: end
+        id: 0
+      properties:
+        id:
+          format: int64
+          type: integer
+        start:
+          type: string
+        end:
+          type: string
+      required:
+      - end
+      - id
+      - start
+    _meetings__meetingId__slots_get_200_response:
+      example:
+        slots:
+        - start: start
+          end: end
+          id: 0
+        - start: start
+          end: end
+          id: 0
+      properties:
+        slots:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__slots_get_200_response_slots_inner"
+          type: array
+      required:
+      - slots
     _meetings__meetingId__slots_post_request:
       properties:
         start:
