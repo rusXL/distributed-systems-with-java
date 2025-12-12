@@ -25,7 +25,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings__meetingId__votes_post_request")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsMeetingIdVotesPostRequest {
 
   private String guestName;
@@ -82,7 +82,7 @@ public class MeetingsMeetingIdVotesPostRequest {
    * Get votes
    * @return votes
    */
-  @NotNull @Valid @Size(min = 1) 
+  @NotNull @Valid 
   @Schema(name = "votes", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("votes")
   public List<@Valid MeetingsMeetingIdVotesPostRequestVotesInner> getVotes() {

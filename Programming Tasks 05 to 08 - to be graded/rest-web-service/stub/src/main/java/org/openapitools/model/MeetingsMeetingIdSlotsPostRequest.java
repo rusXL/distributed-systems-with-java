@@ -21,7 +21,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings__meetingId__slots_post_request")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsMeetingIdSlotsPostRequest {
 
   private String start;
@@ -46,11 +46,11 @@ public class MeetingsMeetingIdSlotsPostRequest {
   }
 
   /**
-   * Start time in 24-hour format HH:MM
+   * Get start
    * @return start
    */
-  @NotNull @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d)$") 
-  @Schema(name = "start", description = "Start time in 24-hour format HH:MM", requiredMode = Schema.RequiredMode.REQUIRED)
+  @NotNull 
+  @Schema(name = "start", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("start")
   public String getStart() {
     return start;
@@ -66,11 +66,11 @@ public class MeetingsMeetingIdSlotsPostRequest {
   }
 
   /**
-   * End time in 24-hour format HH:MM (must be after start)
+   * Get end
    * @return end
    */
-  @NotNull @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d)$") 
-  @Schema(name = "end", description = "End time in 24-hour format HH:MM (must be after start)", requiredMode = Schema.RequiredMode.REQUIRED)
+  @NotNull 
+  @Schema(name = "end", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("end")
   public String getEnd() {
     return end;

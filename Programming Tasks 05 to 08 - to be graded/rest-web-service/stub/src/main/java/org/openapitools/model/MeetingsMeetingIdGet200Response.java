@@ -6,9 +6,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.openapitools.model.Link;
+import org.openapitools.model.MeetingsMeetingIdGet200ResponseSlotsInner;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.lang.Nullable;
 import org.openapitools.jackson.nullable.JsonNullable;
@@ -26,7 +30,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings__meetingId__get_200_response")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsMeetingIdGet200Response {
 
   private Long id;
@@ -41,6 +45,9 @@ public class MeetingsMeetingIdGet200Response {
   private Boolean published;
 
   @Valid
+  private List<@Valid MeetingsMeetingIdGet200ResponseSlotsInner> slots = new ArrayList<>();
+
+  @Valid
   private Map<String, Link> links = new HashMap<>();
 
   public MeetingsMeetingIdGet200Response() {
@@ -50,11 +57,12 @@ public class MeetingsMeetingIdGet200Response {
   /**
    * Constructor with only required parameters
    */
-  public MeetingsMeetingIdGet200Response(Long id, String title, LocalDate date, Boolean published, Map<String, Link> links) {
+  public MeetingsMeetingIdGet200Response(Long id, String title, LocalDate date, Boolean published, List<@Valid MeetingsMeetingIdGet200ResponseSlotsInner> slots, Map<String, Link> links) {
     this.id = id;
     this.title = title;
     this.date = date;
     this.published = published;
+    this.slots = slots;
     this.links = links;
   }
 
@@ -64,11 +72,11 @@ public class MeetingsMeetingIdGet200Response {
   }
 
   /**
-   * Meeting ID
+   * Get id
    * @return id
    */
   @NotNull 
-  @Schema(name = "id", description = "Meeting ID", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "id", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("id")
   public Long getId() {
     return id;
@@ -158,6 +166,34 @@ public class MeetingsMeetingIdGet200Response {
     this.published = published;
   }
 
+  public MeetingsMeetingIdGet200Response slots(List<@Valid MeetingsMeetingIdGet200ResponseSlotsInner> slots) {
+    this.slots = slots;
+    return this;
+  }
+
+  public MeetingsMeetingIdGet200Response addSlotsItem(MeetingsMeetingIdGet200ResponseSlotsInner slotsItem) {
+    if (this.slots == null) {
+      this.slots = new ArrayList<>();
+    }
+    this.slots.add(slotsItem);
+    return this;
+  }
+
+  /**
+   * Get slots
+   * @return slots
+   */
+  @NotNull @Valid 
+  @Schema(name = "slots", requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty("slots")
+  public List<@Valid MeetingsMeetingIdGet200ResponseSlotsInner> getSlots() {
+    return slots;
+  }
+
+  public void setSlots(List<@Valid MeetingsMeetingIdGet200ResponseSlotsInner> slots) {
+    this.slots = slots;
+  }
+
   public MeetingsMeetingIdGet200Response links(Map<String, Link> links) {
     this.links = links;
     return this;
@@ -172,11 +208,11 @@ public class MeetingsMeetingIdGet200Response {
   }
 
   /**
-   * HATEOAS navigation links
+   * Get links
    * @return links
    */
   @NotNull @Valid 
-  @Schema(name = "_links", description = "HATEOAS navigation links", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "_links", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("_links")
   public Map<String, Link> getLinks() {
     return links;
@@ -200,12 +236,13 @@ public class MeetingsMeetingIdGet200Response {
         Objects.equals(this.date, meetingsMeetingIdGet200Response.date) &&
         Objects.equals(this.description, meetingsMeetingIdGet200Response.description) &&
         Objects.equals(this.published, meetingsMeetingIdGet200Response.published) &&
+        Objects.equals(this.slots, meetingsMeetingIdGet200Response.slots) &&
         Objects.equals(this.links, meetingsMeetingIdGet200Response.links);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, title, date, description, published, links);
+    return Objects.hash(id, title, date, description, published, slots, links);
   }
 
   @Override
@@ -217,6 +254,7 @@ public class MeetingsMeetingIdGet200Response {
     sb.append("    date: ").append(toIndentedString(date)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    published: ").append(toIndentedString(published)).append("\n");
+    sb.append("    slots: ").append(toIndentedString(slots)).append("\n");
     sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("}");
     return sb.toString();

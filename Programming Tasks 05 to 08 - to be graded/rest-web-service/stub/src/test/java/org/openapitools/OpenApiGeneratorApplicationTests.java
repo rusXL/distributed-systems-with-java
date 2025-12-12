@@ -21,10 +21,6 @@ class OpenApiGeneratorApplicationTests {
         private TestRestTemplate testRestTemplate;
 
         @Test
-        void contextLoads() {
-        }
-
-        @Test
         void testMeetingLifecycle() {
                 // 1. Create a new meeting
                 MeetingsPostRequest createMeetingRequest = new MeetingsPostRequest();
@@ -39,7 +35,7 @@ class OpenApiGeneratorApplicationTests {
                 Long meetingId = createResponse.getBody().getId();
                 assertNotNull(meetingId);
 
-                // 2. Get all meetings and check if our new meeting is there
+                // 2. Get all meetings
                 ResponseEntity<MeetingsGet200Response> allMeetingsResponse = testRestTemplate.getForEntity("/meetings",
                                 MeetingsGet200Response.class);
                 assertEquals(HttpStatus.OK, allMeetingsResponse.getStatusCode());
@@ -60,33 +56,26 @@ class OpenApiGeneratorApplicationTests {
                 assertTrue(detailsResponse.getBody().getLinks().containsKey("self"));
                 assertTrue(detailsResponse.getBody().getLinks().containsKey("slots"));
                 assertTrue(detailsResponse.getBody().getLinks().containsKey("publish"));
-                assertTrue(detailsResponse.getBody().getLinks().containsKey("votes"));
-                assertTrue(detailsResponse.getBody().getLinks().containsKey("poll"));
+                assertFalse(detailsResponse.getBody().getLinks().containsKey("votes")); // Not published yet
 
                 // 4. Add a time slot
                 MeetingsMeetingIdSlotsPostRequest addSlotRequest = new MeetingsMeetingIdSlotsPostRequest();
                 addSlotRequest.setStart("10:00");
                 addSlotRequest.setEnd("11:00");
 
-                ResponseEntity<MeetingsMeetingIdSlotsPost201Response> addSlotResponse = testRestTemplate.postForEntity(
+                ResponseEntity<MeetingsPost201Response> addSlotResponse = testRestTemplate.postForEntity(
                                 "/meetings/" + meetingId + "/slots", addSlotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
+                                MeetingsPost201Response.class);
                 assertEquals(HttpStatus.CREATED, addSlotResponse.getStatusCode());
                 assertNotNull(addSlotResponse.getBody());
                 Long slotId1 = addSlotResponse.getBody().getId();
                 assertNotNull(slotId1);
 
-                // 5. Get meeting slots and verify HATEOAS links
-                ResponseEntity<MeetingsMeetingIdSlotsGet200Response> slotsResponse = testRestTemplate
-                                .getForEntity("/meetings/" + meetingId + "/slots",
-                                                MeetingsMeetingIdSlotsGet200Response.class);
-                assertEquals(HttpStatus.OK, slotsResponse.getStatusCode());
-                assertNotNull(slotsResponse.getBody());
-                assertEquals(1, slotsResponse.getBody().getSlots().size());
-
-                // Verify slots HATEOAS links
-                assertTrue(slotsResponse.getBody().getLinks().containsKey("self"));
-                assertTrue(slotsResponse.getBody().getLinks().containsKey("meeting"));
+                // 5. Get meeting details to verify slots
+                detailsResponse = testRestTemplate.getForEntity("/meetings/" + meetingId,
+                                MeetingsMeetingIdGet200Response.class);
+                assertEquals(HttpStatus.OK, detailsResponse.getStatusCode());
+                assertEquals(1, detailsResponse.getBody().getSlots().size());
 
                 // 6. Delete the time slot
                 ResponseEntity<Void> deleteResponse = testRestTemplate.exchange(
@@ -97,28 +86,34 @@ class OpenApiGeneratorApplicationTests {
                 // 7. Add two slots for voting
                 addSlotRequest.setStart("14:00");
                 addSlotRequest.setEnd("15:00");
-                addSlotResponse = testRestTemplate.postForEntity("/meetings/" + meetingId + "/slots", addSlotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
-                assertEquals(HttpStatus.CREATED, addSlotResponse.getStatusCode());
-                Long slotId2 = addSlotResponse.getBody().getId();
+                ResponseEntity<MeetingsPost201Response> slot2Res = testRestTemplate.postForEntity(
+                                "/meetings/" + meetingId + "/slots", addSlotRequest,
+                                MeetingsPost201Response.class);
+                assertEquals(HttpStatus.CREATED, slot2Res.getStatusCode());
+                Long slotId2 = slot2Res.getBody().getId();
 
                 addSlotRequest.setStart("16:00");
                 addSlotRequest.setEnd("17:00");
-                addSlotResponse = testRestTemplate.postForEntity("/meetings/" + meetingId + "/slots", addSlotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
-                assertEquals(HttpStatus.CREATED, addSlotResponse.getStatusCode());
-                Long slotId3 = addSlotResponse.getBody().getId();
+                ResponseEntity<MeetingsPost201Response> slot3Res = testRestTemplate.postForEntity(
+                                "/meetings/" + meetingId + "/slots", addSlotRequest,
+                                MeetingsPost201Response.class);
+                assertEquals(HttpStatus.CREATED, slot3Res.getStatusCode());
+                Long slotId3 = slot3Res.getBody().getId();
 
                 // 8. Publish the meeting
-                ResponseEntity<Void> publishResponse = testRestTemplate.postForEntity(
-                                "/meetings/" + meetingId + "/publish",
-                                null, Void.class);
+                ResponseEntity<MeetingsMeetingIdPublishPost200Response> publishResponse = testRestTemplate
+                                .postForEntity(
+                                                "/meetings/" + meetingId + "/publish",
+                                                null, MeetingsMeetingIdPublishPost200Response.class);
                 assertEquals(HttpStatus.OK, publishResponse.getStatusCode());
+                assertTrue(publishResponse.getBody().getLinks().containsKey("votes"));
 
                 // 9. Verify meeting is published
                 detailsResponse = testRestTemplate.getForEntity("/meetings/" + meetingId,
                                 MeetingsMeetingIdGet200Response.class);
                 assertTrue(detailsResponse.getBody().getPublished());
+                assertTrue(detailsResponse.getBody().getLinks().containsKey("votes"));
+                assertFalse(detailsResponse.getBody().getLinks().containsKey("publish")); // Publish link gone
 
                 // 10. Post votes
                 MeetingsMeetingIdVotesPostRequest votesRequest = new MeetingsMeetingIdVotesPostRequest();
@@ -134,66 +129,19 @@ class OpenApiGeneratorApplicationTests {
 
                 votesRequest.setVotes(List.of(vote1, vote2));
 
-                ResponseEntity<Void> voteResponse = testRestTemplate.postForEntity("/meetings/" + meetingId + "/votes",
-                                votesRequest, Void.class);
+                ResponseEntity<MeetingsMeetingIdPublishPost200Response> voteResponse = testRestTemplate.postForEntity(
+                                "/meetings/" + meetingId + "/votes",
+                                votesRequest, MeetingsMeetingIdPublishPost200Response.class);
                 assertEquals(HttpStatus.CREATED, voteResponse.getStatusCode());
+                assertTrue(voteResponse.getBody().getLinks().containsKey("results"));
 
                 // 11. Get votes to verify
                 ResponseEntity<MeetingsMeetingIdVotesGet200Response> votesGetResponse = testRestTemplate
                                 .getForEntity("/meetings/" + meetingId + "/votes",
                                                 MeetingsMeetingIdVotesGet200Response.class);
                 assertEquals(HttpStatus.OK, votesGetResponse.getStatusCode());
-                assertNotNull(votesGetResponse.getBody());
                 assertEquals("Test Meeting", votesGetResponse.getBody().getMeetingTitle());
-                assertEquals(2, votesGetResponse.getBody().getSubmissions().size());
-        }
-
-        @Test
-        void testShareablePollEndpoint() {
-                // Create a meeting
-                MeetingsPostRequest createRequest = new MeetingsPostRequest();
-                createRequest.setTitle("Poll Test Meeting");
-                createRequest.setDate(LocalDate.now().plusDays(7));
-
-                ResponseEntity<MeetingsPost201Response> createResponse = testRestTemplate.postForEntity("/meetings",
-                                createRequest, MeetingsPost201Response.class);
-                Long meetingId = createResponse.getBody().getId();
-
-                // Add slots
-                MeetingsMeetingIdSlotsPostRequest slotRequest = new MeetingsMeetingIdSlotsPostRequest();
-                slotRequest.setStart("09:00");
-                slotRequest.setEnd("10:00");
-                testRestTemplate.postForEntity("/meetings/" + meetingId + "/slots", slotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
-
-                slotRequest.setStart("11:00");
-                slotRequest.setEnd("12:00");
-                testRestTemplate.postForEntity("/meetings/" + meetingId + "/slots", slotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
-
-                // Try to access poll before publishing - should fail
-                ResponseEntity<ErrorResponse> pollBeforePublish = testRestTemplate
-                                .getForEntity("/meetings/" + meetingId + "/poll", ErrorResponse.class);
-                assertEquals(HttpStatus.CONFLICT, pollBeforePublish.getStatusCode());
-
-                // Publish the meeting
-                testRestTemplate.postForEntity("/meetings/" + meetingId + "/publish", null, Void.class);
-
-                // Access the shareable poll - should succeed
-                ResponseEntity<MeetingsMeetingIdPollGet200Response> pollResponse = testRestTemplate
-                                .getForEntity("/meetings/" + meetingId + "/poll",
-                                                MeetingsMeetingIdPollGet200Response.class);
-                assertEquals(HttpStatus.OK, pollResponse.getStatusCode());
-                assertNotNull(pollResponse.getBody());
-
-                // Verify poll content
-                assertEquals("Poll Test Meeting", pollResponse.getBody().getTitle());
-                assertEquals(2, pollResponse.getBody().getSlots().size());
-
-                // Verify HATEOAS links on poll
-                assertNotNull(pollResponse.getBody().getLinks());
-                assertTrue(pollResponse.getBody().getLinks().containsKey("self"));
-                assertTrue(pollResponse.getBody().getLinks().containsKey("vote"));
+                assertEquals(2, votesGetResponse.getBody().getSubmissions().size()); // 2 slots have votes
         }
 
         @Test
@@ -212,7 +160,7 @@ class OpenApiGeneratorApplicationTests {
                 slotRequest.setStart("10:00");
                 slotRequest.setEnd("12:00");
                 testRestTemplate.postForEntity("/meetings/" + meetingId + "/slots", slotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
+                                MeetingsPost201Response.class);
 
                 // Try to add overlapping slot - should fail
                 slotRequest.setStart("11:00");
@@ -237,9 +185,9 @@ class OpenApiGeneratorApplicationTests {
                 MeetingsMeetingIdSlotsPostRequest slotRequest = new MeetingsMeetingIdSlotsPostRequest();
                 slotRequest.setStart("10:00");
                 slotRequest.setEnd("11:00");
-                ResponseEntity<MeetingsMeetingIdSlotsPost201Response> slotResponse = testRestTemplate.postForEntity(
+                ResponseEntity<MeetingsPost201Response> slotResponse = testRestTemplate.postForEntity(
                                 "/meetings/" + meetingId + "/slots", slotRequest,
-                                MeetingsMeetingIdSlotsPost201Response.class);
+                                MeetingsPost201Response.class);
                 Long slotId = slotResponse.getBody().getId();
 
                 // Publish

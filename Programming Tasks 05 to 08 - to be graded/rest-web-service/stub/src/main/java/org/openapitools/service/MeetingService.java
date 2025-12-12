@@ -1,154 +1,167 @@
 package org.openapitools.service;
 
-import org.openapitools.domain.Meeting;
-import org.openapitools.domain.TimeSlot;
-import org.openapitools.domain.Vote;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Service for managing meetings, time slots, and votes.
- * Uses in-memory storage.
- */
 @Service
 public class MeetingService {
 
-    private final Map<Long, Meeting> meetings = new ConcurrentHashMap<>();
-    private final AtomicLong meetingIdGenerator = new AtomicLong(1);
-    private final AtomicLong slotIdGenerator = new AtomicLong(1);
+  private final Map<Long, Meeting> meetings = new ConcurrentHashMap<>();
+  private final AtomicLong meetingIdGen = new AtomicLong(1);
+  private final AtomicLong slotIdGen = new AtomicLong(1);
 
-    public Long createMeeting(String title, LocalDate date, String description) {
-        Long id = meetingIdGenerator.getAndIncrement();
-        Meeting meeting = new Meeting(id, title, date, description);
-        meetings.put(id, meeting);
-        return id;
+  // === Meeting Operations ===
+
+  public Long createMeeting(String title, LocalDate date, String description) {
+    Long id = meetingIdGen.getAndIncrement();
+    meetings.put(id, new Meeting(id, title, date, description));
+    return id;
+  }
+
+  public List<Long> getAllMeetingIds() {
+    return new ArrayList<>(meetings.keySet());
+  }
+
+  public Meeting getMeeting(Long id) {
+    Meeting m = meetings.get(id);
+    if (m == null)
+      throw new NotFoundException("Meeting not found");
+    return m;
+  }
+
+  // === Slot Operations ===
+
+  public Long addSlot(Long meetingId, String start, String end) {
+    Meeting m = getMeeting(meetingId);
+    if (m.published)
+      throw new ConflictException("Cannot add slot: meeting published");
+    if (!isValidTime(start, end))
+      throw new BadRequestException("Start must be before end");
+
+    Slot newSlot = new Slot(null, start, end);
+    for (Slot s : m.slots) {
+      if (newSlot.overlaps(s))
+        throw new ConflictException("Slot overlaps existing");
     }
 
-    public List<Long> getAllMeetingIds() {
-        return new ArrayList<>(meetings.keySet());
+    Long id = slotIdGen.getAndIncrement();
+    newSlot.id = id;
+    m.slots.add(newSlot);
+    return id;
+  }
+
+  public void deleteSlot(Long meetingId, Long slotId) {
+    Meeting m = getMeeting(meetingId);
+    if (m.published)
+      throw new ConflictException("Cannot delete: meeting published");
+    boolean removed = m.slots.removeIf(s -> s.id.equals(slotId));
+    if (!removed)
+      throw new NotFoundException("Slot not found");
+  }
+
+  // === Publish & Vote ===
+
+  public void publish(Long meetingId) {
+    getMeeting(meetingId).published = true;
+  }
+
+  public void submitVotes(Long meetingId, String guestName, List<VoteInput> votes) {
+    Meeting m = getMeeting(meetingId);
+    if (!m.published)
+      throw new ConflictException("Meeting not published");
+
+    for (VoteInput v : votes) {
+      Slot slot = m.slots.stream().filter(s -> s.id.equals(v.slotId)).findFirst()
+          .orElseThrow(() -> new NotFoundException("Slot " + v.slotId + " not found"));
+      slot.votes.add(new Vote(guestName, v.status));
+    }
+  }
+
+  // === Helper ===
+
+  private boolean isValidTime(String start, String end) {
+    String[] s = start.split(":"), e = end.split(":");
+    return Integer.parseInt(s[0]) * 60 + Integer.parseInt(s[1]) < Integer.parseInt(e[0]) * 60 + Integer.parseInt(e[1]);
+  }
+
+  // === Inner Classes ===
+
+  public static class Meeting {
+    public Long id;
+    public String title;
+    public LocalDate date;
+    public String description;
+    public boolean published;
+    public List<Slot> slots = new ArrayList<>();
+
+    public Meeting(Long id, String title, LocalDate date, String description) {
+      this.id = id;
+      this.title = title;
+      this.date = date;
+      this.description = description;
+    }
+  }
+
+  public static class Slot {
+    public Long id;
+    public String start, end;
+    public List<Vote> votes = new ArrayList<>();
+
+    public Slot(Long id, String start, String end) {
+      this.id = id;
+      this.start = start;
+      this.end = end;
     }
 
-    public Meeting getMeeting(Long meetingId) {
-        Meeting meeting = meetings.get(meetingId);
-        if (meeting == null) {
-            throw new MeetingNotFoundException("Meeting not found");
-        }
-        return meeting;
+    boolean overlaps(Slot o) {
+      int ts = toMin(start), te = toMin(end), os = toMin(o.start), oe = toMin(o.end);
+      return ts < oe && te > os;
     }
 
-    public Long addSlot(Long meetingId, String start, String end) {
-        Meeting meeting = getMeeting(meetingId);
-        
-        // Validate start < end
-        if (!isStartBeforeEnd(start, end)) {
-            throw new InvalidSlotException("Start time must be before end time");
-        }
-
-        TimeSlot newSlot = new TimeSlot(null, start, end);
-        
-        // Check for overlaps
-        for (TimeSlot existing : meeting.getSlots()) {
-            if (newSlot.overlaps(existing)) {
-                throw new SlotOverlapException("Time slot overlaps with an existing slot");
-            }
-        }
-
-        Long slotId = slotIdGenerator.getAndIncrement();
-        newSlot.setId(slotId);
-        meeting.addSlot(newSlot);
-        return slotId;
+    int toMin(String t) {
+      String[] p = t.split(":");
+      return Integer.parseInt(p[0]) * 60 + Integer.parseInt(p[1]);
     }
+  }
 
-    public List<TimeSlot> getSlots(Long meetingId) {
-        return getMeeting(meetingId).getSlots();
+  public static class Vote {
+    public String guestName, status;
+
+    public Vote(String g, String s) {
+      guestName = g;
+      status = s;
     }
+  }
 
-    public void deleteSlot(Long meetingId, Long slotId) {
-        Meeting meeting = getMeeting(meetingId);
-        
-        if (meeting.isPublished()) {
-            throw new MeetingPublishedException("Cannot delete time slot: meeting already published");
-        }
+  public static class VoteInput {
+    public Long slotId;
+    public String status;
 
-        TimeSlot slot = meeting.findSlotById(slotId);
-        if (slot == null) {
-            throw new SlotNotFoundException("Time slot not found");
-        }
-
-        meeting.removeSlot(slotId);
+    public VoteInput(Long s, String st) {
+      slotId = s;
+      status = st;
     }
+  }
 
-    public void publishMeeting(Long meetingId) {
-        Meeting meeting = getMeeting(meetingId);
-        meeting.setPublished(true);
+  // === Exceptions ===
+  public static class NotFoundException extends RuntimeException {
+    public NotFoundException(String m) {
+      super(m);
     }
+  }
 
-    public void submitVotes(Long meetingId, String guestName, List<VoteRequest> votes) {
-        Meeting meeting = getMeeting(meetingId);
-        
-        if (!meeting.isPublished()) {
-            throw new MeetingNotPublishedException("Meeting is not published yet");
-        }
-
-        for (VoteRequest voteReq : votes) {
-            TimeSlot slot = meeting.findSlotById(voteReq.getSlotId());
-            if (slot == null) {
-                throw new SlotNotFoundException("Slot with ID '" + voteReq.getSlotId() + "' not found");
-            }
-            slot.addVote(new Vote(guestName, voteReq.getStatus()));
-        }
+  public static class ConflictException extends RuntimeException {
+    public ConflictException(String m) {
+      super(m);
     }
+  }
 
-    private boolean isStartBeforeEnd(String start, String end) {
-        String[] startParts = start.split(":");
-        String[] endParts = end.split(":");
-        int startMinutes = Integer.parseInt(startParts[0]) * 60 + Integer.parseInt(startParts[1]);
-        int endMinutes = Integer.parseInt(endParts[0]) * 60 + Integer.parseInt(endParts[1]);
-        return startMinutes < endMinutes;
+  public static class BadRequestException extends RuntimeException {
+    public BadRequestException(String m) {
+      super(m);
     }
-
-    // Inner class for vote requests
-    public static class VoteRequest {
-        private Long slotId;
-        private String status;
-
-        public VoteRequest(Long slotId, String status) {
-            this.slotId = slotId;
-            this.status = status;
-        }
-
-        public Long getSlotId() { return slotId; }
-        public String getStatus() { return status; }
-    }
-
-    // Custom exceptions
-    public static class MeetingNotFoundException extends RuntimeException {
-        public MeetingNotFoundException(String message) { super(message); }
-    }
-
-    public static class SlotNotFoundException extends RuntimeException {
-        public SlotNotFoundException(String message) { super(message); }
-    }
-
-    public static class SlotOverlapException extends RuntimeException {
-        public SlotOverlapException(String message) { super(message); }
-    }
-
-    public static class InvalidSlotException extends RuntimeException {
-        public InvalidSlotException(String message) { super(message); }
-    }
-
-    public static class MeetingPublishedException extends RuntimeException {
-        public MeetingPublishedException(String message) { super(message); }
-    }
-
-    public static class MeetingNotPublishedException extends RuntimeException {
-        public MeetingNotPublishedException(String message) { super(message); }
-    }
+  }
 }

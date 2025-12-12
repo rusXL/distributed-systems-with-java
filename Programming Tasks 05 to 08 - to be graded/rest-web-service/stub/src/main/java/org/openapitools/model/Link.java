@@ -16,11 +16,10 @@ import java.util.*;
 import javax.annotation.Generated;
 
 /**
- * HATEOAS link
+ * Link
  */
 
-@Schema(name = "Link", description = "HATEOAS link")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class Link {
 
   private String href;
@@ -42,11 +41,11 @@ public class Link {
   }
 
   /**
-   * URL of the linked resource
+   * Get href
    * @return href
    */
   @NotNull 
-  @Schema(name = "href", description = "URL of the linked resource", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "href", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("href")
   public String getHref() {
     return href;

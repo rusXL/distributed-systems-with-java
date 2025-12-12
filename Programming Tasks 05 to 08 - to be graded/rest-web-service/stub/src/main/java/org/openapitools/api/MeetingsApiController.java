@@ -1,10 +1,8 @@
 package org.openapitools.api;
 
-import org.openapitools.domain.Meeting;
-import org.openapitools.domain.TimeSlot;
-import org.openapitools.domain.Vote;
 import org.openapitools.model.*;
 import org.openapitools.service.MeetingService;
+import org.openapitools.service.MeetingService.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,22 +10,20 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.context.request.NativeWebRequest;
 
-import javax.annotation.Generated;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
 @Controller
 @RequestMapping("${openapi.meetingSchedulerMinimal.base-path:}")
 public class MeetingsApiController implements MeetingsApi {
 
+    private final MeetingService svc;
     private final NativeWebRequest request;
-    private final MeetingService meetingService;
 
     @Autowired
-    public MeetingsApiController(NativeWebRequest request, MeetingService meetingService) {
+    public MeetingsApiController(NativeWebRequest request, MeetingService svc) {
         this.request = request;
-        this.meetingService = meetingService;
+        this.svc = svc;
     }
 
     @Override
@@ -35,169 +31,118 @@ public class MeetingsApiController implements MeetingsApi {
         return Optional.ofNullable(request);
     }
 
-    // POST /meetings - Create a new meeting
+    // POST /meetings
     @Override
     public ResponseEntity<MeetingsPost201Response> meetingsPost(MeetingsPostRequest req) {
-        Long id = meetingService.createMeeting(req.getTitle(), req.getDate(), req.getDescription());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new MeetingsPost201Response().id(id));
+        Long id = svc.createMeeting(req.getTitle(), req.getDate(), req.getDescription());
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new MeetingsPost201Response().id(id).links(links("self", "/meetings/" + id)));
     }
 
-    // GET /meetings - List all meeting IDs
+    // GET /meetings
     @Override
     public ResponseEntity<MeetingsGet200Response> meetingsGet() {
-        List<Long> ids = meetingService.getAllMeetingIds();
-        return ResponseEntity.ok(new MeetingsGet200Response().ids(ids));
+        return ResponseEntity.ok(
+                new MeetingsGet200Response().ids(svc.getAllMeetingIds()).links(links("self", "/meetings")));
     }
 
-    // GET /meetings/{meetingId} - Get meeting details with HATEOAS links
+    // GET /meetings/{meetingId} - includes slots
     @Override
     public ResponseEntity<MeetingsMeetingIdGet200Response> meetingsMeetingIdGet(Long meetingId) {
-        Meeting meeting = meetingService.getMeeting(meetingId);
-        
-        MeetingsMeetingIdGet200Response response = new MeetingsMeetingIdGet200Response()
-                .id(meeting.getId())
-                .title(meeting.getTitle())
-                .date(meeting.getDate())
-                .description(meeting.getDescription())
-                .published(meeting.isPublished())
-                .links(buildMeetingLinks(meetingId));
-        
-        return ResponseEntity.ok(response);
-    }
+        Meeting m = svc.getMeeting(meetingId);
 
-    // GET /meetings/{meetingId}/poll - Get shareable poll
-    @Override
-    public ResponseEntity<MeetingsMeetingIdPollGet200Response> meetingsMeetingIdPollGet(Long meetingId) {
-        Meeting meeting = meetingService.getMeeting(meetingId);
-        
-        if (!meeting.isPublished()) {
-            throw new MeetingService.MeetingNotPublishedException("Meeting is not published yet. Cannot access poll.");
-        }
-
-        List<MeetingsMeetingIdPollGet200ResponseSlotsInner> slots = meeting.getSlots().stream()
-                .map(s -> new MeetingsMeetingIdPollGet200ResponseSlotsInner()
-                        .id(s.getId())
-                        .start(s.getStart())
-                        .end(s.getEnd()))
+        List<MeetingsMeetingIdGet200ResponseSlotsInner> slots = m.slots.stream()
+                .map(s -> new MeetingsMeetingIdGet200ResponseSlotsInner().id(s.id).start(s.start).end(s.end))
                 .collect(Collectors.toList());
 
-        Map<String, Link> links = new HashMap<>();
-        links.put("self", new Link("/meetings/" + meetingId + "/poll"));
-        links.put("vote", new Link("/meetings/" + meetingId + "/votes"));
+        Map<String, Link> lnk = new HashMap<>();
+        lnk.put("self", new Link("/meetings/" + meetingId));
+        lnk.put("slots", new Link("/meetings/" + meetingId + "/slots"));
+        if (!m.published)
+            lnk.put("publish", new Link("/meetings/" + meetingId + "/publish"));
+        if (m.published)
+            lnk.put("votes", new Link("/meetings/" + meetingId + "/votes"));
 
-        MeetingsMeetingIdPollGet200Response response = new MeetingsMeetingIdPollGet200Response()
-                .id(meeting.getId())
-                .title(meeting.getTitle())
-                .date(meeting.getDate())
-                .description(meeting.getDescription())
-                .slots(slots)
-                .links(links);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(new MeetingsMeetingIdGet200Response()
+                .id(m.id).title(m.title).date(m.date).description(m.description)
+                .published(m.published).slots(slots).links(lnk));
     }
 
-    // POST /meetings/{meetingId}/slots - Add time slot
+    // POST /meetings/{meetingId}/slots - returns MeetingsPost201Response (generator
+    // quirk)
     @Override
-    public ResponseEntity<MeetingsMeetingIdSlotsPost201Response> meetingsMeetingIdSlotsPost(
+    public ResponseEntity<MeetingsPost201Response> meetingsMeetingIdSlotsPost(
             Long meetingId, MeetingsMeetingIdSlotsPostRequest req) {
-        Long slotId = meetingService.addSlot(meetingId, req.getStart(), req.getEnd());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new MeetingsMeetingIdSlotsPost201Response().id(slotId));
+        Long slotId = svc.addSlot(meetingId, req.getStart(), req.getEnd());
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new MeetingsPost201Response().id(slotId).links(links("meeting", "/meetings/" + meetingId)));
     }
 
-    // GET /meetings/{meetingId}/slots - List slots with HATEOAS links
-    @Override
-    public ResponseEntity<MeetingsMeetingIdSlotsGet200Response> meetingsMeetingIdSlotsGet(Long meetingId) {
-        List<TimeSlot> slots = meetingService.getSlots(meetingId);
-        
-        List<MeetingsMeetingIdPollGet200ResponseSlotsInner> slotDtos = slots.stream()
-                .map(s -> new MeetingsMeetingIdPollGet200ResponseSlotsInner()
-                        .id(s.getId())
-                        .start(s.getStart())
-                        .end(s.getEnd()))
-                .collect(Collectors.toList());
-
-        Map<String, Link> links = new HashMap<>();
-        links.put("self", new Link("/meetings/" + meetingId + "/slots"));
-        links.put("meeting", new Link("/meetings/" + meetingId));
-
-        return ResponseEntity.ok(new MeetingsMeetingIdSlotsGet200Response()
-                .slots(slotDtos)
-                .links(links));
-    }
-
-    // DELETE /meetings/{meetingId}/slots/{slotId} - Remove slot
+    // DELETE /meetings/{meetingId}/slots/{slotId}
     @Override
     public ResponseEntity<Void> meetingsMeetingIdSlotsSlotIdDelete(Long meetingId, Long slotId) {
-        meetingService.deleteSlot(meetingId, slotId);
+        svc.deleteSlot(meetingId, slotId);
         return ResponseEntity.noContent().build();
     }
 
-    // POST /meetings/{meetingId}/publish - Publish meeting
+    // POST /meetings/{meetingId}/publish
     @Override
-    public ResponseEntity<Void> meetingsMeetingIdPublishPost(Long meetingId) {
-        meetingService.publishMeeting(meetingId);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<MeetingsMeetingIdPublishPost200Response> meetingsMeetingIdPublishPost(Long meetingId) {
+        svc.publish(meetingId);
+        return ResponseEntity.ok(new MeetingsMeetingIdPublishPost200Response()
+                .links(links("votes", "/meetings/" + meetingId + "/votes")));
     }
 
-    // POST /meetings/{meetingId}/votes - Submit votes
+    // POST /meetings/{meetingId}/votes - returns
+    // MeetingsMeetingIdPublishPost200Response
     @Override
-    public ResponseEntity<Void> meetingsMeetingIdVotesPost(
+    public ResponseEntity<MeetingsMeetingIdPublishPost200Response> meetingsMeetingIdVotesPost(
             Long meetingId, MeetingsMeetingIdVotesPostRequest req) {
-        
-        List<MeetingService.VoteRequest> votes = req.getVotes().stream()
-                .map(v -> new MeetingService.VoteRequest(v.getSlotId(), v.getStatus().getValue()))
+        List<VoteInput> votes = req.getVotes().stream()
+                .map(v -> new VoteInput(v.getSlotId(), v.getStatus().getValue()))
                 .collect(Collectors.toList());
-        
-        meetingService.submitVotes(meetingId, req.getGuestName(), votes);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        svc.submitVotes(meetingId, req.getGuestName(), votes);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new MeetingsMeetingIdPublishPost200Response()
+                        .links(links("results", "/meetings/" + meetingId + "/votes")));
     }
 
-    // GET /meetings/{meetingId}/votes - Export votes
+    // GET /meetings/{meetingId}/votes
     @Override
     public ResponseEntity<MeetingsMeetingIdVotesGet200Response> meetingsMeetingIdVotesGet(Long meetingId) {
-        Meeting meeting = meetingService.getMeeting(meetingId);
+        Meeting m = svc.getMeeting(meetingId);
 
-        List<MeetingsMeetingIdVotesGet200ResponseSubmissionsInner> submissions = meeting.getSlots().stream()
-                .map(slot -> {
-                    List<MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner> voteList = 
-                            slot.getVotes().stream()
-                                .map(v -> new MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner()
-                                        .guestName(v.getGuestName())
-                                        .status(mapStatus(v.getStatus())))
-                                .collect(Collectors.toList());
-                    
+        List<MeetingsMeetingIdVotesGet200ResponseSubmissionsInner> subs = m.slots.stream()
+                .filter(s -> !s.votes.isEmpty())
+                .map(s -> {
+                    List<MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner> voteList = s.votes.stream()
+                            .map(v -> new MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner()
+                                    .guestName(v.guestName).status(mapStatus(v.status)))
+                            .collect(Collectors.toList());
                     return new MeetingsMeetingIdVotesGet200ResponseSubmissionsInner()
-                            .slot(slot.getStart() + "-" + slot.getEnd())
-                            .votes(voteList);
-                })
-                .filter(sub -> !sub.getVotes().isEmpty())
-                .collect(Collectors.toList());
+                            .slot(s.start + "-" + s.end).votes(voteList);
+                }).collect(Collectors.toList());
 
         return ResponseEntity.ok(new MeetingsMeetingIdVotesGet200Response()
-                .meetingTitle(meeting.getTitle())
-                .submissions(submissions));
+                .meetingTitle(m.title).submissions(subs)
+                .links(links("meeting", "/meetings/" + meetingId)));
     }
 
-    // Helper: Build HATEOAS links for meeting detail
-    private Map<String, Link> buildMeetingLinks(Long meetingId) {
-        Map<String, Link> links = new HashMap<>();
-        links.put("self", new Link("/meetings/" + meetingId));
-        links.put("slots", new Link("/meetings/" + meetingId + "/slots"));
-        links.put("publish", new Link("/meetings/" + meetingId + "/publish"));
-        links.put("votes", new Link("/meetings/" + meetingId + "/votes"));
-        links.put("poll", new Link("/meetings/" + meetingId + "/poll"));
-        return links;
+    // Helpers
+    private Map<String, Link> links(String rel, String href) {
+        Map<String, Link> m = new HashMap<>();
+        m.put(rel, new Link(href));
+        return m;
     }
 
-    // Helper: Map status string to enum
-    private MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum mapStatus(String status) {
-        switch (status) {
-            case "true": return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.TRUE;
-            case "false": return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.FALSE;
-            case "maybe": return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.MAYBE;
-            default: return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.MAYBE;
+    private MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum mapStatus(String s) {
+        switch (s) {
+            case "true":
+                return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.TRUE;
+            case "false":
+                return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.FALSE;
+            default:
+                return MeetingsMeetingIdVotesGet200ResponseSubmissionsInnerVotesInner.StatusEnum.MAYBE;
         }
     }
 }

@@ -5,6 +5,9 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import java.util.HashMap;
+import java.util.Map;
+import org.openapitools.model.Link;
 import org.springframework.lang.Nullable;
 import org.openapitools.jackson.nullable.JsonNullable;
 import java.time.OffsetDateTime;
@@ -21,10 +24,13 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings_post_201_response")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsPost201Response {
 
   private Long id;
+
+  @Valid
+  private Map<String, Link> links = new HashMap<>();
 
   public MeetingsPost201Response() {
     super();
@@ -33,8 +39,9 @@ public class MeetingsPost201Response {
   /**
    * Constructor with only required parameters
    */
-  public MeetingsPost201Response(Long id) {
+  public MeetingsPost201Response(Long id, Map<String, Link> links) {
     this.id = id;
+    this.links = links;
   }
 
   public MeetingsPost201Response id(Long id) {
@@ -43,11 +50,11 @@ public class MeetingsPost201Response {
   }
 
   /**
-   * ID of the created meeting
+   * Get id
    * @return id
    */
   @NotNull 
-  @Schema(name = "id", description = "ID of the created meeting", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "id", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("id")
   public Long getId() {
     return id;
@@ -55,6 +62,34 @@ public class MeetingsPost201Response {
 
   public void setId(Long id) {
     this.id = id;
+  }
+
+  public MeetingsPost201Response links(Map<String, Link> links) {
+    this.links = links;
+    return this;
+  }
+
+  public MeetingsPost201Response putLinksItem(String key, Link linksItem) {
+    if (this.links == null) {
+      this.links = new HashMap<>();
+    }
+    this.links.put(key, linksItem);
+    return this;
+  }
+
+  /**
+   * Get links
+   * @return links
+   */
+  @NotNull @Valid 
+  @Schema(name = "_links", requiredMode = Schema.RequiredMode.REQUIRED)
+  @JsonProperty("_links")
+  public Map<String, Link> getLinks() {
+    return links;
+  }
+
+  public void setLinks(Map<String, Link> links) {
+    this.links = links;
   }
 
   @Override
@@ -66,12 +101,13 @@ public class MeetingsPost201Response {
       return false;
     }
     MeetingsPost201Response meetingsPost201Response = (MeetingsPost201Response) o;
-    return Objects.equals(this.id, meetingsPost201Response.id);
+    return Objects.equals(this.id, meetingsPost201Response.id) &&
+        Objects.equals(this.links, meetingsPost201Response.links);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id);
+    return Objects.hash(id, links);
   }
 
   @Override
@@ -79,6 +115,7 @@ public class MeetingsPost201Response {
     StringBuilder sb = new StringBuilder();
     sb.append("class MeetingsPost201Response {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    links: ").append(toIndentedString(links)).append("\n");
     sb.append("}");
     return sb.toString();
   }

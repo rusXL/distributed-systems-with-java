@@ -17,12 +17,12 @@ import java.util.*;
 import javax.annotation.Generated;
 
 /**
- * MeetingsMeetingIdPollGet200ResponseSlotsInner
+ * MeetingsMeetingIdGet200ResponseSlotsInner
  */
 
-@JsonTypeName("_meetings__meetingId__poll_get_200_response_slots_inner")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
-public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
+@JsonTypeName("_meetings__meetingId__get_200_response_slots_inner")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+public class MeetingsMeetingIdGet200ResponseSlotsInner {
 
   private Long id;
 
@@ -30,20 +30,20 @@ public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
 
   private String end;
 
-  public MeetingsMeetingIdPollGet200ResponseSlotsInner() {
+  public MeetingsMeetingIdGet200ResponseSlotsInner() {
     super();
   }
 
   /**
    * Constructor with only required parameters
    */
-  public MeetingsMeetingIdPollGet200ResponseSlotsInner(Long id, String start, String end) {
+  public MeetingsMeetingIdGet200ResponseSlotsInner(Long id, String start, String end) {
     this.id = id;
     this.start = start;
     this.end = end;
   }
 
-  public MeetingsMeetingIdPollGet200ResponseSlotsInner id(Long id) {
+  public MeetingsMeetingIdGet200ResponseSlotsInner id(Long id) {
     this.id = id;
     return this;
   }
@@ -63,7 +63,7 @@ public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
     this.id = id;
   }
 
-  public MeetingsMeetingIdPollGet200ResponseSlotsInner start(String start) {
+  public MeetingsMeetingIdGet200ResponseSlotsInner start(String start) {
     this.start = start;
     return this;
   }
@@ -83,7 +83,7 @@ public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
     this.start = start;
   }
 
-  public MeetingsMeetingIdPollGet200ResponseSlotsInner end(String end) {
+  public MeetingsMeetingIdGet200ResponseSlotsInner end(String end) {
     this.end = end;
     return this;
   }
@@ -111,10 +111,10 @@ public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    MeetingsMeetingIdPollGet200ResponseSlotsInner meetingsMeetingIdPollGet200ResponseSlotsInner = (MeetingsMeetingIdPollGet200ResponseSlotsInner) o;
-    return Objects.equals(this.id, meetingsMeetingIdPollGet200ResponseSlotsInner.id) &&
-        Objects.equals(this.start, meetingsMeetingIdPollGet200ResponseSlotsInner.start) &&
-        Objects.equals(this.end, meetingsMeetingIdPollGet200ResponseSlotsInner.end);
+    MeetingsMeetingIdGet200ResponseSlotsInner meetingsMeetingIdGet200ResponseSlotsInner = (MeetingsMeetingIdGet200ResponseSlotsInner) o;
+    return Objects.equals(this.id, meetingsMeetingIdGet200ResponseSlotsInner.id) &&
+        Objects.equals(this.start, meetingsMeetingIdGet200ResponseSlotsInner.start) &&
+        Objects.equals(this.end, meetingsMeetingIdGet200ResponseSlotsInner.end);
   }
 
   @Override
@@ -125,7 +125,7 @@ public class MeetingsMeetingIdPollGet200ResponseSlotsInner {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class MeetingsMeetingIdPollGet200ResponseSlotsInner {\n");
+    sb.append("class MeetingsMeetingIdGet200ResponseSlotsInner {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    start: ").append(toIndentedString(start)).append("\n");
     sb.append("    end: ").append(toIndentedString(end)).append("\n");

@@ -19,8 +19,8 @@ public class SpringDocConfiguration {
                 .info(
                         new Info()
                                 .title("Meeting Scheduler (Minimal)")
-                                .description("Minimal HATEOAS-compliant API for creating a meeting poll with time slots, publishing the poll, submitting votes, and exporting results. Responses include hypermedia links (_links) for resource navigation. ")
-                                .version("1.0.0")
+                                .description("Minimal HATEOAS-compliant REST API for creating meeting polls with time slots, publishing polls, and collecting votes. All responses include _links for navigation. ")
+                                .version("2.0.0")
                 )
         ;
     }

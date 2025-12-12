@@ -23,7 +23,7 @@ import javax.annotation.Generated;
  */
 
 @JsonTypeName("_meetings_post_request")
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 public class MeetingsPostRequest {
 
   private String title;
@@ -51,11 +51,11 @@ public class MeetingsPostRequest {
   }
 
   /**
-   * Meeting title
+   * Get title
    * @return title
    */
   @NotNull 
-  @Schema(name = "title", description = "Meeting title", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "title", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("title")
   public String getTitle() {
     return title;
@@ -71,11 +71,11 @@ public class MeetingsPostRequest {
   }
 
   /**
-   * Meeting date
+   * Get date
    * @return date
    */
   @NotNull @Valid 
-  @Schema(name = "date", description = "Meeting date", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(name = "date", requiredMode = Schema.RequiredMode.REQUIRED)
   @JsonProperty("date")
   public LocalDate getDate() {
     return date;
@@ -91,11 +91,11 @@ public class MeetingsPostRequest {
   }
 
   /**
-   * Optional description
+   * Get description
    * @return description
    */
   
-  @Schema(name = "description", description = "Optional description", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @Schema(name = "description", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
   @JsonProperty("description")
   public @Nullable String getDescription() {
     return description;

@@ -8,9 +8,7 @@ package org.openapitools.api;
 import org.openapitools.model.ErrorResponse;
 import org.openapitools.model.MeetingsGet200Response;
 import org.openapitools.model.MeetingsMeetingIdGet200Response;
-import org.openapitools.model.MeetingsMeetingIdPollGet200Response;
-import org.openapitools.model.MeetingsMeetingIdSlotsGet200Response;
-import org.openapitools.model.MeetingsMeetingIdSlotsPost201Response;
+import org.openapitools.model.MeetingsMeetingIdPublishPost200Response;
 import org.openapitools.model.MeetingsMeetingIdSlotsPostRequest;
 import org.openapitools.model.MeetingsMeetingIdVotesGet200Response;
 import org.openapitools.model.MeetingsMeetingIdVotesPostRequest;
@@ -43,7 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Generated;
 
-@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T10:50:30.197851718+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
+@Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-12-12T11:55:53.724742916+01:00[Europe/Berlin]", comments = "Generator version: 7.17.0")
 @Validated
 @Tag(name = "meetings", description = "the meetings API")
 public interface MeetingsApi {
@@ -54,15 +52,13 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_GET = "/meetings";
     /**
-     * GET /meetings : Get all meetings
-     * Returns a list of all meeting IDs.
+     * GET /meetings : List all meetings
      *
      * @return List of meeting IDs (status code 200)
      */
     @Operation(
         operationId = "meetingsGet",
-        summary = "Get all meetings",
-        description = "Returns a list of all meeting IDs.",
+        summary = "List all meetings",
         responses = {
             @ApiResponse(responseCode = "200", description = "List of meeting IDs", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsGet200Response.class))
@@ -80,7 +76,7 @@ public interface MeetingsApi {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"ids\" : [ 0, 0 ] }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"ids\" : [ 0, 0 ] }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -93,19 +89,19 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_GET = "/meetings/{meetingId}";
     /**
-     * GET /meetings/{meetingId} : Get meeting details
-     * Returns meeting title, date, description, and HATEOAS links to related resources.
+     * GET /meetings/{meetingId} : Get meeting details with slots
+     * Returns meeting info and all time slots. If published, includes vote link.
      *
      * @param meetingId  (required)
-     * @return Meeting details retrieved successfully (status code 200)
+     * @return Meeting details (status code 200)
      *         or Meeting not found (status code 404)
      */
     @Operation(
         operationId = "meetingsMeetingIdGet",
-        summary = "Get meeting details",
-        description = "Returns meeting title, date, description, and HATEOAS links to related resources.",
+        summary = "Get meeting details with slots",
+        description = "Returns meeting info and all time slots. If published, includes vote link.",
         responses = {
-            @ApiResponse(responseCode = "200", description = "Meeting details retrieved successfully", content = {
+            @ApiResponse(responseCode = "200", description = "Meeting details", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdGet200Response.class))
             }),
             @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
@@ -124,65 +120,7 @@ public interface MeetingsApi {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"date\" : \"2000-01-23\", \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"description\" : \"description\", \"id\" : 0, \"published\" : true, \"title\" : \"title\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-            }
-        });
-        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
-    }
-
-
-    String PATH_MEETINGS_MEETING_ID_POLL_GET = "/meetings/{meetingId}/poll";
-    /**
-     * GET /meetings/{meetingId}/poll : Get shareable meeting poll
-     * Returns the published meeting poll as a shareable JSON document with all time slots. This is the link participants use to view and vote on the meeting.
-     *
-     * @param meetingId  (required)
-     * @return Shareable poll retrieved successfully (status code 200)
-     *         or Meeting not published yet (status code 403)
-     *         or Meeting not found (status code 404)
-     */
-    @Operation(
-        operationId = "meetingsMeetingIdPollGet",
-        summary = "Get shareable meeting poll",
-        description = "Returns the published meeting poll as a shareable JSON document with all time slots. This is the link participants use to view and vote on the meeting.",
-        responses = {
-            @ApiResponse(responseCode = "200", description = "Shareable poll retrieved successfully", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdPollGet200Response.class))
-            }),
-            @ApiResponse(responseCode = "403", description = "Meeting not published yet", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            }),
-            @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            })
-        }
-    )
-    @RequestMapping(
-        method = RequestMethod.GET,
-        value = MeetingsApi.PATH_MEETINGS_MEETING_ID_POLL_GET,
-        produces = { "application/json" }
-    )
-    default ResponseEntity<MeetingsMeetingIdPollGet200Response> meetingsMeetingIdPollGet(
-        @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId
-    ) {
-        getRequest().ifPresent(request -> {
-            for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"date\" : \"2000-01-23\", \"slots\" : [ { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 }, { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 } ], \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"description\" : \"description\", \"id\" : 0, \"title\" : \"title\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    String exampleString = "{ \"date\" : \"2000-01-23\", \"slots\" : [ { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 }, { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 } ], \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"description\" : \"description\", \"id\" : 0, \"published\" : true, \"title\" : \"title\" }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -200,22 +138,18 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_PUBLISH_POST = "/meetings/{meetingId}/publish";
     /**
-     * POST /meetings/{meetingId}/publish : Publish a meeting poll
-     * Marks the meeting as published so participants can submit votes. Calling multiple times is safe.
+     * POST /meetings/{meetingId}/publish : Publish meeting for voting
      *
      * @param meetingId  (required)
-     * @return Meeting successfully published for vote (or already published) (status code 200)
-     *         or User not authorized (status code 403)
+     * @return Meeting published (status code 200)
      *         or Meeting not found (status code 404)
      */
     @Operation(
         operationId = "meetingsMeetingIdPublishPost",
-        summary = "Publish a meeting poll",
-        description = "Marks the meeting as published so participants can submit votes. Calling multiple times is safe.",
+        summary = "Publish meeting for voting",
         responses = {
-            @ApiResponse(responseCode = "200", description = "Meeting successfully published for vote (or already published)"),
-            @ApiResponse(responseCode = "403", description = "User not authorized", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            @ApiResponse(responseCode = "200", description = "Meeting published", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdPublishPost200Response.class))
             }),
             @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
@@ -227,62 +161,13 @@ public interface MeetingsApi {
         value = MeetingsApi.PATH_MEETINGS_MEETING_ID_PUBLISH_POST,
         produces = { "application/json" }
     )
-    default ResponseEntity<Void> meetingsMeetingIdPublishPost(
+    default ResponseEntity<MeetingsMeetingIdPublishPost200Response> meetingsMeetingIdPublishPost(
         @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId
     ) {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-            }
-        });
-        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
-    }
-
-
-    String PATH_MEETINGS_MEETING_ID_SLOTS_GET = "/meetings/{meetingId}/slots";
-    /**
-     * GET /meetings/{meetingId}/slots : Get time slots for a meeting
-     * Returns all time slots for the specified meeting with HATEOAS navigation links.
-     *
-     * @param meetingId  (required)
-     * @return List of time slots (status code 200)
-     *         or Meeting not found (status code 404)
-     */
-    @Operation(
-        operationId = "meetingsMeetingIdSlotsGet",
-        summary = "Get time slots for a meeting",
-        description = "Returns all time slots for the specified meeting with HATEOAS navigation links.",
-        responses = {
-            @ApiResponse(responseCode = "200", description = "List of time slots", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdSlotsGet200Response.class))
-            }),
-            @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            })
-        }
-    )
-    @RequestMapping(
-        method = RequestMethod.GET,
-        value = MeetingsApi.PATH_MEETINGS_MEETING_ID_SLOTS_GET,
-        produces = { "application/json" }
-    )
-    default ResponseEntity<MeetingsMeetingIdSlotsGet200Response> meetingsMeetingIdSlotsGet(
-        @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId
-    ) {
-        getRequest().ifPresent(request -> {
-            for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"slots\" : [ { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 }, { \"start\" : \"start\", \"end\" : \"end\", \"id\" : 6 } ], \"_links\" : { \"key\" : { \"href\" : \"href\" } } }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } } }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -300,35 +185,29 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_SLOTS_POST = "/meetings/{meetingId}/slots";
     /**
-     * POST /meetings/{meetingId}/slots : Create a time slot for a meeting
-     * Add a proposed time slot to a meeting. Start time must be before end time, and slots cannot overlap existing ones.
+     * POST /meetings/{meetingId}/slots : Add a time slot
      *
      * @param meetingId  (required)
      * @param meetingsMeetingIdSlotsPostRequest  (required)
-     * @return Time slot for a meeting created (status code 201)
-     *         or Invalid start/end time (status code 400)
-     *         or User not authorized (status code 403)
+     * @return Slot created (status code 201)
+     *         or Invalid slot times (status code 400)
      *         or Meeting not found (status code 404)
-     *         or Overlapping time slot (status code 409)
+     *         or Slot overlaps or meeting already published (status code 409)
      */
     @Operation(
         operationId = "meetingsMeetingIdSlotsPost",
-        summary = "Create a time slot for a meeting",
-        description = "Add a proposed time slot to a meeting. Start time must be before end time, and slots cannot overlap existing ones.",
+        summary = "Add a time slot",
         responses = {
-            @ApiResponse(responseCode = "201", description = "Time slot for a meeting created", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdSlotsPost201Response.class))
+            @ApiResponse(responseCode = "201", description = "Slot created", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsPost201Response.class))
             }),
-            @ApiResponse(responseCode = "400", description = "Invalid start/end time", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            }),
-            @ApiResponse(responseCode = "403", description = "User not authorized", content = {
+            @ApiResponse(responseCode = "400", description = "Invalid slot times", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             }),
             @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             }),
-            @ApiResponse(responseCode = "409", description = "Overlapping time slot", content = {
+            @ApiResponse(responseCode = "409", description = "Slot overlaps or meeting already published", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             })
         }
@@ -339,19 +218,14 @@ public interface MeetingsApi {
         produces = { "application/json" },
         consumes = { "application/json" }
     )
-    default ResponseEntity<MeetingsMeetingIdSlotsPost201Response> meetingsMeetingIdSlotsPost(
+    default ResponseEntity<MeetingsPost201Response> meetingsMeetingIdSlotsPost(
         @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId,
         @Parameter(name = "MeetingsMeetingIdSlotsPostRequest", description = "", required = true) @Valid @RequestBody MeetingsMeetingIdSlotsPostRequest meetingsMeetingIdSlotsPostRequest
     ) {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"id\" : 0 }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"id\" : 0 }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -379,29 +253,23 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_SLOTS_SLOT_ID_DELETE = "/meetings/{meetingId}/slots/{slotId}";
     /**
-     * DELETE /meetings/{meetingId}/slots/{slotId} : Remove a time slot from a meeting
-     * Deletes a proposed time slot from an existing meeting. Cannot delete if the meeting is already published.
+     * DELETE /meetings/{meetingId}/slots/{slotId} : Remove a time slot
      *
      * @param meetingId  (required)
      * @param slotId  (required)
-     * @return Time slot successfully deleted (status code 204)
-     *         or User not authorized (status code 403)
-     *         or Time slot not found (status code 404)
-     *         or Cannot delete from published meeting (status code 409)
+     * @return Slot deleted (status code 204)
+     *         or Meeting or slot not found (status code 404)
+     *         or Meeting already published (status code 409)
      */
     @Operation(
         operationId = "meetingsMeetingIdSlotsSlotIdDelete",
-        summary = "Remove a time slot from a meeting",
-        description = "Deletes a proposed time slot from an existing meeting. Cannot delete if the meeting is already published.",
+        summary = "Remove a time slot",
         responses = {
-            @ApiResponse(responseCode = "204", description = "Time slot successfully deleted"),
-            @ApiResponse(responseCode = "403", description = "User not authorized", content = {
+            @ApiResponse(responseCode = "204", description = "Slot deleted"),
+            @ApiResponse(responseCode = "404", description = "Meeting or slot not found", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             }),
-            @ApiResponse(responseCode = "404", description = "Time slot not found", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            }),
-            @ApiResponse(responseCode = "409", description = "Cannot delete from published meeting", content = {
+            @ApiResponse(responseCode = "409", description = "Meeting already published", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             })
         }
@@ -427,11 +295,6 @@ public interface MeetingsApi {
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
             }
         });
         return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
@@ -441,24 +304,18 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_VOTES_GET = "/meetings/{meetingId}/votes";
     /**
-     * GET /meetings/{meetingId}/votes : Export votes for a meeting
-     * Returns all votes for the meeting, grouped by time slot. Only the creator can access this.
+     * GET /meetings/{meetingId}/votes : Export votes
      *
      * @param meetingId  (required)
-     * @return Submissions retrieved successfully (status code 200)
-     *         or User not authorized (status code 403)
+     * @return Vote results (status code 200)
      *         or Meeting not found (status code 404)
      */
     @Operation(
         operationId = "meetingsMeetingIdVotesGet",
-        summary = "Export votes for a meeting",
-        description = "Returns all votes for the meeting, grouped by time slot. Only the creator can access this.",
+        summary = "Export votes",
         responses = {
-            @ApiResponse(responseCode = "200", description = "Submissions retrieved successfully", content = {
+            @ApiResponse(responseCode = "200", description = "Vote results", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdVotesGet200Response.class))
-            }),
-            @ApiResponse(responseCode = "403", description = "User not authorized", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             }),
             @ApiResponse(responseCode = "404", description = "Meeting not found", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
@@ -476,12 +333,7 @@ public interface MeetingsApi {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"submissions\" : [ { \"votes\" : [ { \"guestName\" : \"guestName\", \"status\" : true }, { \"guestName\" : \"guestName\", \"status\" : true } ], \"slot\" : \"slot\" }, { \"votes\" : [ { \"guestName\" : \"guestName\", \"status\" : true }, { \"guestName\" : \"guestName\", \"status\" : true } ], \"slot\" : \"slot\" } ], \"meetingTitle\" : \"meetingTitle\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"submissions\" : [ { \"votes\" : [ { \"guestName\" : \"guestName\", \"status\" : \"true\" }, { \"guestName\" : \"guestName\", \"status\" : \"true\" } ], \"slot\" : \"slot\" }, { \"votes\" : [ { \"guestName\" : \"guestName\", \"status\" : \"true\" }, { \"guestName\" : \"guestName\", \"status\" : \"true\" } ], \"slot\" : \"slot\" } ], \"meetingTitle\" : \"meetingTitle\" }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -499,30 +351,22 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_MEETING_ID_VOTES_POST = "/meetings/{meetingId}/votes";
     /**
-     * POST /meetings/{meetingId}/votes : Submit votes for a meeting
-     * Submit guest votes for one or more time slots in a published meeting.
+     * POST /meetings/{meetingId}/votes : Submit votes
      *
      * @param meetingId  (required)
      * @param meetingsMeetingIdVotesPostRequest  (required)
-     * @return Votes successfully submitted (status code 201)
-     *         or Invalid payload (status code 400)
-     *         or User not authorized (status code 403)
-     *         or Slot not found (status code 404)
+     * @return Votes submitted (status code 201)
+     *         or Meeting or slot not found (status code 404)
      *         or Meeting not published (status code 409)
      */
     @Operation(
         operationId = "meetingsMeetingIdVotesPost",
-        summary = "Submit votes for a meeting",
-        description = "Submit guest votes for one or more time slots in a published meeting.",
+        summary = "Submit votes",
         responses = {
-            @ApiResponse(responseCode = "201", description = "Votes successfully submitted"),
-            @ApiResponse(responseCode = "400", description = "Invalid payload", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            @ApiResponse(responseCode = "201", description = "Votes submitted", content = {
+                @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsMeetingIdPublishPost200Response.class))
             }),
-            @ApiResponse(responseCode = "403", description = "User not authorized", content = {
-                @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            }),
-            @ApiResponse(responseCode = "404", description = "Slot not found", content = {
+            @ApiResponse(responseCode = "404", description = "Meeting or slot not found", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             }),
             @ApiResponse(responseCode = "409", description = "Meeting not published", content = {
@@ -536,19 +380,14 @@ public interface MeetingsApi {
         produces = { "application/json" },
         consumes = { "application/json" }
     )
-    default ResponseEntity<Void> meetingsMeetingIdVotesPost(
+    default ResponseEntity<MeetingsMeetingIdPublishPost200Response> meetingsMeetingIdVotesPost(
         @NotNull @Parameter(name = "meetingId", description = "", required = true, in = ParameterIn.PATH) @PathVariable("meetingId") Long meetingId,
         @Parameter(name = "MeetingsMeetingIdVotesPostRequest", description = "", required = true) @Valid @RequestBody MeetingsMeetingIdVotesPostRequest meetingsMeetingIdVotesPostRequest
     ) {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
-                    ApiUtil.setExampleResponse(request, "application/json", exampleString);
-                    break;
-                }
-                if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"error\" : \"error\", \"message\" : \"message\" }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } } }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
@@ -571,22 +410,20 @@ public interface MeetingsApi {
 
     String PATH_MEETINGS_POST = "/meetings";
     /**
-     * POST /meetings : Create a new meeting poll
-     * Create a meeting with a title, optional description, and creator name.
+     * POST /meetings : Create a new meeting
      *
      * @param meetingsPostRequest  (required)
      * @return Meeting created (status code 201)
-     *         or Bad Request - invalid or missing fields (status code 400)
+     *         or Bad request (status code 400)
      */
     @Operation(
         operationId = "meetingsPost",
-        summary = "Create a new meeting poll",
-        description = "Create a meeting with a title, optional description, and creator name.",
+        summary = "Create a new meeting",
         responses = {
             @ApiResponse(responseCode = "201", description = "Meeting created", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = MeetingsPost201Response.class))
             }),
-            @ApiResponse(responseCode = "400", description = "Bad Request - invalid or missing fields", content = {
+            @ApiResponse(responseCode = "400", description = "Bad request", content = {
                 @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             })
         }
@@ -603,7 +440,7 @@ public interface MeetingsApi {
         getRequest().ifPresent(request -> {
             for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
                 if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-                    String exampleString = "{ \"id\" : 0 }";
+                    String exampleString = "{ \"_links\" : { \"key\" : { \"href\" : \"href\" } }, \"id\" : 0 }";
                     ApiUtil.setExampleResponse(request, "application/json", exampleString);
                     break;
                 }
