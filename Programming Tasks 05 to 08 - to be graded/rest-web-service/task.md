@@ -1,0 +1,5 @@
+The goal of this programming task is a simplified meeting scheduling tool used to schedule meetings with friends or other students internally. Here, you have the chance to study the concepts of REST and HATEOAS. See the lecture slides as well as additional resources, e.g., regarding API-Design. 
+
+First, design a RESTful HTTP API that enables users to propose several meeting times, remove and add times, and publish a link to this doodle-like list encoded in JSON format. (The design is finished but yet to be verified and missing things must be added) you can find design in @openapi.yaml 
+
+Second, build a RESTful server based on Spring Boot, which implements the meeting scheduling server API. Develop the server based on the already generated server stubs @stub (regenerate if you made changes to openapi.yaml). Use HATEOAS to navigate to related resources, i.e., meeting schedules. 

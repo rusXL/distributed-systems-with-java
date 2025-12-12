@@ -1,0 +1,789 @@
+openapi: 3.1.0
+info:
+  description: |
+    Minimal HATEOAS-compliant API for creating a meeting poll with time slots,
+    publishing the poll, submitting votes, and exporting results.
+    Responses include hypermedia links (_links) for resource navigation.
+  title: Meeting Scheduler (Minimal)
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /meetings:
+    get:
+      description: Returns a list of all meeting IDs.
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                ids:
+                - 123
+                - 124
+                - 125
+              schema:
+                $ref: "#/components/schemas/_meetings_get_200_response"
+          description: List of meeting IDs
+      summary: Get all meetings
+      x-accepts:
+      - application/json
+    post:
+      description: "Create a meeting with a title, optional description, and creator\
+        \ name."
+      requestBody:
+        content:
+          application/json:
+            example:
+              title: Project Kickoff
+              date: 2025-11-25
+              description: Planning for Q4 initiatives
+            schema:
+              $ref: "#/components/schemas/_meetings_post_request"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              example:
+                id: 12345678
+              schema:
+                $ref: "#/components/schemas/_meetings_post_201_response"
+          description: Meeting created
+        "400":
+          content:
+            application/json:
+              example:
+                error: BadRequest
+                message: Missing required field 'title'
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request - invalid or missing fields
+      summary: Create a new meeting poll
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}:
+    get:
+      description: "Returns meeting title, date, description, and HATEOAS links to\
+        \ related resources."
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                id: 123
+                title: Project Kickoff
+                date: 2025-11-25
+                description: Planning for Q4 initiatives
+                published: true
+                _links:
+                  self:
+                    href: /meetings/123
+                  slots:
+                    href: /meetings/123/slots
+                  publish:
+                    href: /meetings/123/publish
+                  votes:
+                    href: /meetings/123/votes
+                  poll:
+                    href: /meetings/123/poll
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__get_200_response"
+          description: Meeting details retrieved successfully
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Get meeting details
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}/poll:
+    get:
+      description: Returns the published meeting poll as a shareable JSON document
+        with all time slots. This is the link participants use to view and vote on
+        the meeting.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                id: 123
+                title: Project Kickoff
+                date: 2025-11-25
+                description: Planning for Q4 initiatives
+                slots:
+                - id: 1
+                  start: 09:00
+                  end: 10:00
+                - id: 2
+                  start: 14:00
+                  end: 15:00
+                _links:
+                  self:
+                    href: /meetings/123/poll
+                  vote:
+                    href: /meetings/123/votes
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__poll_get_200_response"
+          description: Shareable poll retrieved successfully
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: Meeting is not published yet. Cannot access poll.
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not published yet
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Get shareable meeting poll
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}/slots:
+    get:
+      description: Returns all time slots for the specified meeting with HATEOAS navigation
+        links.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                slots:
+                - id: 1
+                  start: 09:00
+                  end: 10:00
+                - id: 2
+                  start: 10:00
+                  end: 11:00
+                _links:
+                  self:
+                    href: /meetings/123/slots
+                  meeting:
+                    href: /meetings/123
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__slots_get_200_response"
+          description: List of time slots
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Get time slots for a meeting
+      x-accepts:
+      - application/json
+    post:
+      description: "Add a proposed time slot to a meeting. Start time must be before\
+        \ end time, and slots cannot overlap existing ones."
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              start: 09:00
+              end: 10:00
+            schema:
+              $ref: "#/components/schemas/_meetings__meetingId__slots_post_request"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              example:
+                id: 12345678
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__slots_post_201_response"
+          description: Time slot for a meeting created
+        "400":
+          content:
+            application/json:
+              example:
+                error: BadRequest
+                message: Start time must be before end time
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid start/end time
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: You are not allowed to modify this meeting
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: User not authorized
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+        "409":
+          content:
+            application/json:
+              example:
+                error: Conflict
+                message: Time slot overlaps with an existing slot
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Overlapping time slot
+      summary: Create a time slot for a meeting
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}/slots/{slotId}:
+    delete:
+      description: Deletes a proposed time slot from an existing meeting. Cannot delete
+        if the meeting is already published.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      - explode: false
+        in: path
+        name: slotId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "204":
+          description: Time slot successfully deleted
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: You are not allowed to modify this meeting
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: User not authorized
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Time slot not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Time slot not found
+        "409":
+          content:
+            application/json:
+              example:
+                error: Conflict
+                message: "Cannot delete time slot: meeting already published"
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Cannot delete from published meeting
+      summary: Remove a time slot from a meeting
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}/publish:
+    post:
+      description: Marks the meeting as published so participants can submit votes.
+        Calling multiple times is safe.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Meeting successfully published for vote (or already published)
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: You are not allowed to modify this meeting
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: User not authorized
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Publish a meeting poll
+      x-accepts:
+      - application/json
+  /meetings/{meetingId}/votes:
+    get:
+      description: "Returns all votes for the meeting, grouped by time slot. Only\
+        \ the creator can access this."
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                meetingTitle: Project Kickoff
+                submissions:
+                - slot: 09:00-10:00
+                  votes:
+                  - guestName: Alice
+                    status: "yes"
+                  - guestName: Bob
+                    status: maybe
+                - slot: 10:00-11:00
+                  votes:
+                  - guestName: Alice
+                    status: "no"
+              schema:
+                $ref: "#/components/schemas/_meetings__meetingId__votes_get_200_response"
+          description: Submissions retrieved successfully
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: You are not allowed to export submissions for this meeting
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: User not authorized
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Meeting not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not found
+      summary: Export votes for a meeting
+      x-accepts:
+      - application/json
+    post:
+      description: Submit guest votes for one or more time slots in a published meeting.
+      parameters:
+      - explode: false
+        in: path
+        name: meetingId
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            example:
+              guestName: Alice
+              votes:
+              - slotId: 123456
+                status: "yes"
+              - slotId: 123457
+                status: maybe
+            schema:
+              $ref: "#/components/schemas/_meetings__meetingId__votes_post_request"
+        required: true
+      responses:
+        "201":
+          description: Votes successfully submitted
+        "400":
+          content:
+            application/json:
+              example:
+                error: BadRequest
+                message: Votes array cannot be empty
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid payload
+        "403":
+          content:
+            application/json:
+              example:
+                error: Forbidden
+                message: You are not allowed to vote on this meeting
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: User not authorized
+        "404":
+          content:
+            application/json:
+              example:
+                error: NotFound
+                message: Slot with ID '1234' not found
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Slot not found
+        "409":
+          content:
+            application/json:
+              example:
+                error: Conflict
+                message: Meeting is not published yet
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Meeting not published
+      summary: Submit votes for a meeting
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+components:
+  schemas:
+    Link:
+      description: HATEOAS link
+      example:
+        href: href
+      properties:
+        href:
+          description: URL of the linked resource
+          type: string
+      required:
+      - href
+    Links:
+      additionalProperties:
+        $ref: "#/components/schemas/Link"
+      description: HATEOAS navigation links
+    ErrorResponse:
+      example:
+        error: error
+        message: message
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+      - error
+      - message
+    _meetings_get_200_response:
+      example:
+        ids:
+        - 0
+        - 0
+      properties:
+        ids:
+          items:
+            format: int64
+            type: integer
+          type: array
+      required:
+      - ids
+    _meetings_post_request:
+      properties:
+        title:
+          description: Meeting title
+          type: string
+        date:
+          description: Meeting date
+          format: date
+          type: string
+        description:
+          description: Optional description
+          type: string
+      required:
+      - date
+      - title
+    _meetings_post_201_response:
+      example:
+        id: 0
+      properties:
+        id:
+          description: ID of the created meeting
+          format: int64
+          type: integer
+      required:
+      - id
+    _meetings__meetingId__get_200_response:
+      example:
+        date: 2000-01-23
+        _links:
+          key:
+            href: href
+        description: description
+        id: 0
+        published: true
+        title: title
+      properties:
+        id:
+          description: Meeting ID
+          format: int64
+          type: integer
+        title:
+          type: string
+        date:
+          format: date
+          type: string
+        description:
+          type: string
+        published:
+          type: boolean
+        _links:
+          additionalProperties:
+            $ref: "#/components/schemas/Link"
+          description: HATEOAS navigation links
+      required:
+      - _links
+      - date
+      - id
+      - published
+      - title
+    _meetings__meetingId__poll_get_200_response_slots_inner:
+      example:
+        start: start
+        end: end
+        id: 6
+      properties:
+        id:
+          format: int64
+          type: integer
+        start:
+          type: string
+        end:
+          type: string
+      required:
+      - end
+      - id
+      - start
+    _meetings__meetingId__poll_get_200_response:
+      example:
+        date: 2000-01-23
+        slots:
+        - start: start
+          end: end
+          id: 6
+        - start: start
+          end: end
+          id: 6
+        _links:
+          key:
+            href: href
+        description: description
+        id: 0
+        title: title
+      properties:
+        id:
+          format: int64
+          type: integer
+        title:
+          type: string
+        date:
+          format: date
+          type: string
+        description:
+          type: string
+        slots:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__poll_get_200_response_slots_inner"
+          type: array
+        _links:
+          additionalProperties:
+            $ref: "#/components/schemas/Link"
+          description: HATEOAS navigation links
+      required:
+      - _links
+      - date
+      - id
+      - slots
+      - title
+    _meetings__meetingId__slots_get_200_response:
+      example:
+        slots:
+        - start: start
+          end: end
+          id: 6
+        - start: start
+          end: end
+          id: 6
+        _links:
+          key:
+            href: href
+      properties:
+        slots:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__poll_get_200_response_slots_inner"
+          type: array
+        _links:
+          additionalProperties:
+            $ref: "#/components/schemas/Link"
+          description: HATEOAS navigation links
+      required:
+      - _links
+      - slots
+    _meetings__meetingId__slots_post_request:
+      properties:
+        start:
+          description: Start time in 24-hour format HH:MM
+          pattern: "^([01]\\d|2[0-3]):([0-5]\\d)$"
+          type: string
+        end:
+          description: End time in 24-hour format HH:MM (must be after start)
+          pattern: "^([01]\\d|2[0-3]):([0-5]\\d)$"
+          type: string
+      required:
+      - end
+      - start
+    _meetings__meetingId__slots_post_201_response:
+      example:
+        id: 0
+      properties:
+        id:
+          format: int64
+          type: integer
+      required:
+      - id
+    _meetings__meetingId__votes_get_200_response_submissions_inner_votes_inner:
+      example:
+        guestName: guestName
+        status: true
+      properties:
+        guestName:
+          type: string
+        status:
+          enum:
+          - true
+          - false
+          - maybe
+          type: string
+      required:
+      - guestName
+      - status
+    _meetings__meetingId__votes_get_200_response_submissions_inner:
+      example:
+        votes:
+        - guestName: guestName
+          status: true
+        - guestName: guestName
+          status: true
+        slot: slot
+      properties:
+        slot:
+          type: string
+        votes:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__votes_get_200_response_submissions_inner_votes_inner"
+          type: array
+      required:
+      - slot
+      - votes
+    _meetings__meetingId__votes_get_200_response:
+      example:
+        submissions:
+        - votes:
+          - guestName: guestName
+            status: true
+          - guestName: guestName
+            status: true
+          slot: slot
+        - votes:
+          - guestName: guestName
+            status: true
+          - guestName: guestName
+            status: true
+          slot: slot
+        meetingTitle: meetingTitle
+      properties:
+        meetingTitle:
+          type: string
+        submissions:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__votes_get_200_response_submissions_inner"
+          type: array
+      required:
+      - meetingTitle
+      - submissions
+    _meetings__meetingId__votes_post_request_votes_inner:
+      properties:
+        slotId:
+          format: int64
+          type: integer
+        status:
+          enum:
+          - true
+          - false
+          - maybe
+          type: string
+      required:
+      - slotId
+      - status
+    _meetings__meetingId__votes_post_request:
+      properties:
+        guestName:
+          type: string
+        votes:
+          items:
+            $ref: "#/components/schemas/_meetings__meetingId__votes_post_request_votes_inner"
+          minItems: 1
+          type: array
+      required:
+      - guestName
+      - votes
